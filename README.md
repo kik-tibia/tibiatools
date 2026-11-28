@@ -29,9 +29,11 @@ The data for creatures (hp, resistances) and weapons is managed by some scripts.
 
 #### Weapons
 
+For any new weapons, add id entries into `scripts/weapons-ids.json`
+
 ```sh
 # Download weapons from TibiaWiki
-node scripts/scrape-weapons.js
+# For any new weapons, add id entries into `scripts/weapon-ids.json`
 # Post-process into a proper format
 node scripts/post-process-weapons.js
 # If it all looks good, copy the json into src
@@ -39,6 +41,8 @@ cp scripts/processed/weapons.json src/data/
 ```
 
 #### Shields and ammo
+
+For any new shields and ammo, add id entries into `scripts/shields-ids.json` and `scripts/ammo-ids.json`
 
 ```sh
 # Download shields and ammo from TibiaWiki
@@ -50,6 +54,8 @@ cp scripts/processed/shields.json src/data/
 ```
 
 #### Creatures
+
+For any new creatures, add id entries into `scripts/bestiary-ids.json`
 
 ```sh
 # Download bestiary
