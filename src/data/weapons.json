@@ -1552,6 +1552,7 @@
     "attack": 56,
     "attackEarth": 50,
     "skill": "axe",
+    "defenseMod": 3,
     "hands": "one",
     "vocations": [
       "knight"
@@ -2125,6 +2126,7 @@
     "attack": 56,
     "attackEarth": 50,
     "skill": "axe",
+    "defenseMod": 3,
     "hands": "one",
     "vocations": [
       "knight"
@@ -6445,6 +6447,15 @@
     ]
   },
   {
+    "name": "Rat Claws",
+    "attack": 40,
+    "skill": "fist",
+    "bond": "energy",
+    "vocations": [
+      "monk"
+    ]
+  },
+  {
     "id": 504,
     "name": "Rending Inferniarch Claws",
     "attack": 43,
@@ -7875,6 +7886,7 @@
     "name": "Ink Sword",
     "attack": 14,
     "skill": "sword",
+    "defenseMod": 1,
     "hands": "one",
     "vocations": [
       "druid",
@@ -8779,8 +8791,8 @@
   {
     "id": 683,
     "name": "Summerblade",
-    "attack": 51,
-    "attackFire": 41,
+    "attack": 50,
+    "attackFire": 40,
     "skill": "sword",
     "defenseMod": 3,
     "hands": "one",
@@ -9072,8 +9084,8 @@
   {
     "id": 707,
     "name": "Winterblade",
-    "attack": 50,
-    "attackIce": 40,
+    "attack": 49,
+    "attackIce": 39,
     "skill": "sword",
     "defenseMod": 3,
     "hands": "one",
@@ -9348,7 +9360,7 @@
     "id": 728,
     "name": "Amber Wand",
     "damageType": "energy",
-    "damage": 106,
+    "damage": 0,
     "vocations": [
       "sorcerer"
     ]

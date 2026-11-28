@@ -3334,5 +3334,53 @@
   {
     "id": 834,
     "name": "Winged Jaracal"
+  },
+  {
+    "id": 835,
+    "name": "Giant Rat"
+  },
+  {
+    "id": 836,
+    "name": "Greater Greed"
+  },
+  {
+    "id": 837,
+    "name": "Greed Elemental"
+  },
+  {
+    "id": 838,
+    "name": "Greedcarrier Rat"
+  },
+  {
+    "id": 839,
+    "name": "Greedweaver"
+  },
+  {
+    "id": 840,
+    "name": "Hoarder Rat"
+  },
+  {
+    "id": 841,
+    "name": "Omega Bastion"
+  },
+  {
+    "id": 842,
+    "name": "Omega Battler"
+  },
+  {
+    "id": 843,
+    "name": "Omega Bulwark"
+  },
+  {
+    "id": 844,
+    "name": "Omega Cinderflayer"
+  },
+  {
+    "id": 845,
+    "name": "Omega Moonbreaker"
+  },
+  {
+    "id": 846,
+    "name": "Omega Rampart"
   }
 ]
