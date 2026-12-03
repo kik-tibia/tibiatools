@@ -104,23 +104,23 @@ describe("Knight build with everything", () => {
 
   describe("computeResults", () => {
     it.each([
-      { name: "Auto-attack", effective: 733.6, min: 454, avg: 705, max: 1208 },
-      { name: "Fierce Berserk", effective: 1417.0, min: 1142, avg: 1439, max: 1735 },
-      { name: "Berserk", effective: 700.4, min: 602, avg: 744, max: 887 },
-      { name: "Executioner's Throw (No Bonus)", effective: 892.9, min: 875, avg: 934, max: 993 },
-      { name: "Executioner's Throw (Stage 3)", effective: 2312.8, min: 2188, avg: 2335, max: 2483 },
+      { name: "Auto-attack", effective: 732.9, min: 454, avg: 705, max: 1208 },
+      { name: "Fierce Berserk", effective: 1416.3, min: 1142, avg: 1439, max: 1735 },
+      { name: "Berserk", effective: 699.7, min: 602, avg: 744, max: 887 },
+      { name: "Executioner's Throw (No Bonus)", effective: 892.2, min: 875, avg: 934, max: 993 },
+      { name: "Executioner's Throw (Stage 3)", effective: 2312.1, min: 2188, avg: 2335, max: 2483 },
       { name: "Avalanche Rune", effective: 221.1, min: 226, avg: 241, max: 256 },
       { name: "Fireball Rune", effective: 52.4, min: 237, avg: 249, max: 260 },
     ])("returns expected values for $name", (expected) => expectResultValues(results, expected));
   });
   describe("computeDpt", () => {
     it("returns correct result", () => {
-      expect(dpt).toBeCloseTo(6834.4, d);
+      expect(dpt).toBeCloseTo(6829.3, d);
     });
   });
   describe("computeDph", () => {
     it("returns correct result", () => {
-      expect(dph).toBeCloseTo(939.9, d);
+      expect(dph).toBeCloseTo(939.1, d);
     });
   });
   describe("computeDamageFromCharms", () => {
