@@ -170,27 +170,68 @@
   </td>
 {/snippet}
 
-{#snippet ratioCell(
+{#snippet targetCell(
   build: Build,
   buildId: string,
   targetId: number,
   setRatio: (id: number, ratio: number) => void,
+  setCharm: (id: number, charmId: number | null, charmTier: number | null) => void,
   removeTarget: (id: number) => void,
 )}
-  {@const selected = build.targets.some((t) => t.id === targetId)}
-  <td rowspan={selected ? 1 : 2}>
-    {#if selected}
-      <div class="cell-row">
-        <div class="slot">
-          <input
-            type="number"
-            step="any"
-            autocomplete="off"
-            class="input-{buildId}"
-            value={build.targets.find((t) => t.id === targetId)?.ratio ?? 1}
-            oninput={(e) => setRatio(targetId, Number(e.currentTarget.value))} />
+  {@const target = build.targets.find((t) => t.id === targetId)}
+  <td>
+    {#if target}
+      {@const selectedCharm = target.charmId != null ? charmRegistry.get(target.charmId) : undefined}
+      {@const missingStat =
+        selectedCharm?.effect === "overpower" && !build.stats.hitPoints
+          ? "Hit Points"
+          : selectedCharm?.effect === "overflux" && !build.stats.manaPoints
+            ? "Mana Points"
+            : null}
+      <div class="group-cell">
+        <div class="cell-row">
+          <div class="slot">
+            <input
+              type="number"
+              step="any"
+              autocomplete="off"
+              class="input-{buildId}"
+              value={target.ratio}
+              oninput={(e) => setRatio(targetId, Number(e.currentTarget.value))} />
+          </div>
+          <RemoveButton onclick={() => removeTarget(targetId)} />
         </div>
-        <RemoveButton onclick={() => removeTarget(targetId)} />
+        <div class="tiered-select-cell">
+          {#if missingStat}
+            <span class="error-tip input-{buildId}">
+              <Tooltip tip="Requires setting {missingStat}<br/>in Advanced Stats">Error</Tooltip>
+            </span>
+          {/if}
+          <div class="tiered-select-type">
+            <select
+              class="input-{buildId}"
+              value={target.charmId ?? ""}
+              onchange={(e) => setCharmIdFor(target, setCharm, targetId, e.currentTarget.value)}>
+              <option value="">No charm</option>
+              {#each allCharms as charm}
+                <option value={charm.id}>{charm.displayName}</option>
+              {/each}
+            </select>
+          </div>
+
+          <div class="tiered-select-tier">
+            <select
+              class="input-{buildId}"
+              disabled={target.charmId == null}
+              value={target.charmTier ?? ""}
+              onchange={(e) => setCharmTierFor(target, setCharm, e.currentTarget.value)}>
+              <option value="" disabled>—</option>
+              {#each charmTiers as tier}
+                <option value={tier}>T{tier}</option>
+              {/each}
+            </select>
+          </div>
+        </div>
       </div>
     {:else}
       <div class="add-placeholder">
@@ -198,57 +239,6 @@
       </div>
     {/if}
   </td>
-{/snippet}
-
-{#snippet charmCell(
-  build: Build,
-  buildId: string,
-  targetId: number,
-  setCharm: (id: number, charmId: number | null, charmTier: number | null) => void,
-)}
-  {#if build.targets.some((t) => t.id === targetId)}
-    {@const target = build.targets.find((t) => t.id === targetId)}
-    {@const selectedCharm = target?.charmId != null ? charmRegistry.get(target.charmId) : undefined}
-    {@const missingStat =
-      selectedCharm?.effect === "overpower" && !build.stats.hitPoints
-        ? "Hit Points"
-        : selectedCharm?.effect === "overflux" && !build.stats.manaPoints
-          ? "Mana Points"
-          : null}
-    <td>
-      <div class="tiered-select-cell">
-        {#if missingStat}
-          <span class="error-tip input-{buildId}">
-            <Tooltip tip="Requires setting {missingStat}<br/>in Advanced Stats">Error</Tooltip>
-          </span>
-        {/if}
-        <div class="tiered-select-type">
-          <select
-            class="input-{buildId}"
-            value={target?.charmId ?? ""}
-            onchange={(e) => setCharmIdFor(target, setCharm, targetId, e.currentTarget.value)}>
-            <option value="">No charm</option>
-            {#each allCharms as charm}
-              <option value={charm.id}>{charm.displayName}</option>
-            {/each}
-          </select>
-        </div>
-
-        <div class="tiered-select-tier">
-          <select
-            class="input-{buildId}"
-            disabled={target?.charmId == null}
-            value={target?.charmTier ?? ""}
-            onchange={(e) => setCharmTierFor(target, setCharm, e.currentTarget.value)}>
-            <option value="" disabled>—</option>
-            {#each charmTiers as tier}
-              <option value={tier}>T{tier}</option>
-            {/each}
-          </select>
-        </div>
-      </div>
-    </td>
-  {/if}
 {/snippet}
 
 <BuildTable title="Targets" tableClass="variable-width-table targets-table" {showSecondBuild} bind:collapsed>
@@ -275,17 +265,10 @@
       {@const def = creatureRegistry.get(id)}
       {#if def}
         <tr class="group-start" class:diff={targetDiffers(id)}>
-          <!-- TODO: it's kind kind of inconsistent that we use two trs per creature, but for other places (e.g. staged spells in rotation) it's all one tr -->
-          <td class="item-name" rowspan="2">{def.name}</td>
-          {@render ratioCell(buildA, "a", id, setTargetRatioA, removeTargetA)}
+          <td class="item-name">{def.name}</td>
+          {@render targetCell(buildA, "a", id, setTargetRatioA, setTargetCharmA, removeTargetA)}
           {#if showSecondBuild}
-            {@render ratioCell(buildB, "b", id, setTargetRatioB, removeTargetB)}
-          {/if}
-        </tr>
-        <tr class:diff={targetDiffers(id)}>
-          {@render charmCell(buildA, "a", id, setTargetCharmA)}
-          {#if showSecondBuild}
-            {@render charmCell(buildB, "b", id, setTargetCharmB)}
+            {@render targetCell(buildB, "b", id, setTargetRatioB, setTargetCharmB, removeTargetB)}
           {/if}
         </tr>
       {/if}

@@ -443,12 +443,6 @@
     vertical-align: top;
   }
 
-  .group-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-
   .stage-select {
     text-align: center;
   }

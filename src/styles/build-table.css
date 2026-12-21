@@ -111,6 +111,12 @@ td.sub-header {
   gap: var(--build-element-gap);
 }
 
+.group-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
 .slot input[type="number"] {
   flex: 1 1 0;
   min-width: 0;
