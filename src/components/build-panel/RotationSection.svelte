@@ -383,7 +383,7 @@
         <RemoveButton onclick={() => removeId(b, def.id)} />
       </div>
     {:else if vocationCanCast(def.scope, build.stats.vocation)}
-      <div class="slot add-placeholder">
+      <div class="add-placeholder">
         <button type="button" class="add-btn input-{b}" onclick={() => addId(b, def.id)}>+</button>
       </div>
     {/if}

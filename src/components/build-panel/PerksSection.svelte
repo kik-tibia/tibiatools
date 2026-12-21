@@ -218,7 +218,7 @@
         <RemoveButton onclick={() => removePerk(perkId)} />
       </div>
     {:else}
-      <div class="slot add-placeholder">
+      <div class="add-placeholder">
         <button type="button" class="add-btn input-{buildId}" onclick={() => setPerkValue(perkId, 0)}>+</button>
       </div>
     {/if}

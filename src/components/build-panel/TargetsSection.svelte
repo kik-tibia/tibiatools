@@ -177,8 +177,9 @@
   setRatio: (id: number, ratio: number) => void,
   removeTarget: (id: number) => void,
 )}
-  <td>
-    {#if build.targets.some((t) => t.id === targetId)}
+  {@const selected = build.targets.some((t) => t.id === targetId)}
+  <td rowspan={selected ? 1 : 2}>
+    {#if selected}
       <div class="cell-row">
         <div class="slot">
           <input
@@ -192,7 +193,7 @@
         <RemoveButton onclick={() => removeTarget(targetId)} />
       </div>
     {:else}
-      <div class="slot add-placeholder">
+      <div class="add-placeholder">
         <button type="button" class="add-btn input-{buildId}" onclick={() => setRatio(targetId, 1)}>+</button>
       </div>
     {/if}
@@ -205,16 +206,16 @@
   targetId: number,
   setCharm: (id: number, charmId: number | null, charmTier: number | null) => void,
 )}
-  <td>
-    {#if build.targets.some((t) => t.id === targetId)}
-      {@const target = build.targets.find((t) => t.id === targetId)}
-      {@const selectedCharm = target?.charmId != null ? charmRegistry.get(target.charmId) : undefined}
-      {@const missingStat =
-        selectedCharm?.effect === "overpower" && !build.stats.hitPoints
-          ? "Hit Points"
-          : selectedCharm?.effect === "overflux" && !build.stats.manaPoints
-            ? "Mana Points"
-            : null}
+  {#if build.targets.some((t) => t.id === targetId)}
+    {@const target = build.targets.find((t) => t.id === targetId)}
+    {@const selectedCharm = target?.charmId != null ? charmRegistry.get(target.charmId) : undefined}
+    {@const missingStat =
+      selectedCharm?.effect === "overpower" && !build.stats.hitPoints
+        ? "Hit Points"
+        : selectedCharm?.effect === "overflux" && !build.stats.manaPoints
+          ? "Mana Points"
+          : null}
+    <td>
       <div class="tiered-select-cell">
         {#if missingStat}
           <span class="error-tip input-{buildId}">
@@ -246,8 +247,8 @@
           </select>
         </div>
       </div>
-    {/if}
-  </td>
+    </td>
+  {/if}
 {/snippet}
 
 <BuildTable title="Targets" tableClass="variable-width-table targets-table" {showSecondBuild} bind:collapsed>
@@ -274,6 +275,7 @@
       {@const def = creatureRegistry.get(id)}
       {#if def}
         <tr class="group-start" class:diff={targetDiffers(id)}>
+          <!-- TODO: it's kind kind of inconsistent that we use two trs per creature, but for other places (e.g. staged spells in rotation) it's all one tr -->
           <td class="item-name" rowspan="2">{def.name}</td>
           {@render ratioCell(buildA, "a", id, setTargetRatioA, removeTargetA)}
           {#if showSecondBuild}
