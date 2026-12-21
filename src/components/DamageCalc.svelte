@@ -2,7 +2,8 @@
   import { onMount } from "svelte";
   import BuildPanel from "@components/build-panel/BuildPanel.svelte";
   import BuildBadge from "@components/BuildBadge.svelte";
-  import ResultsTable from "@components/ResultsTable.svelte";
+  import ResultsSummary from "@components/ResultsSummary.svelte";
+  import SpellBreakdown from "@components/SpellBreakdown.svelte";
   import type { SpellRawEffective } from "@data/spells";
   import { computeDamageFromCharms, computeDamagePerHit, computeDamagePerTurn, computeResults } from "@lib/damage-calc";
   import {
@@ -153,31 +154,75 @@
     copied = true;
     setTimeout(() => (copied = false), 1200);
   }
+
+  function copyBuildAtoB() {
+    B = $state.snapshot(A);
+  }
+  function copyBuildBtoA() {
+    A = $state.snapshot(B);
+  }
 </script>
 
-<section class="toolbar">
-  <label class="build-name">
-    Build name:
-    <input type="text" bind:value={buildName} />
-  </label>
+<section class="top-bar">
+  <div class="summary-wrapper">
+    <ResultsSummary
+      {showSecondBuild}
+      {effectiveDptA}
+      {effectiveDptB}
+      {effectiveDphA}
+      {effectiveDphB}
+      {damageFromCharmsA}
+      {damageFromCharmsB}
+      {isDptAHigher}
+      {isDptBHigher}
+      {isDphAHigher}
+      {isDphBHigher}
+      {isDamageFromCharmsAHigher}
+      {isDamageFromCharmsBHigher}
+      {pctIncreaseA}
+      {pctIncreaseB}
+      {showIncrease} />
+  </div>
+
+  <div class="build-toolbar">
+    <div class="build-toolbar-row">
+      <label class="build-name">
+        Build name:
+        <input type="text" bind:value={buildName} />
+      </label>
+    </div>
+    <div class="build-toolbar-row">
+      {#if showSecondBuild}
+        <div class="toolbar-group">
+          <button type="button" onclick={copyBuildBtoA}>Copy entire build from B to A</button>
+          <button type="button" onclick={copyBuildAtoB}>Copy entire build from A to B</button>
+        </div>
+      {/if}
+      <div class="toolbar-group">
+        <button type="button" onclick={copyLink}>{copied ? "Copied!" : "Share"}</button>
+        <button
+          type="button"
+          class="compare-btn"
+          class:active={showSecondBuild}
+          onclick={() => {
+            showSecondBuild = !showSecondBuild;
+            scheduleWrite();
+          }}>
+          {showSecondBuild ? "Hide comparison" : "Compare builds"}
+        </button>
+      </div>
+    </div>
+    <div class="build-toolbar-row">
+      <span>
+        Please read the <a href="/tools/calculator/guide">guide</a>. Last updated
+        <b>2026-11-28</b> (<a href="/tools/calculator/changelog">changelog</a>).
+      </span>
+    </div>
+  </div>
 </section>
 
-<section class="toolbar">
-  <button type="button" onclick={copyLink}>{copied ? "Copied!" : "Share"}</button>
-  <button
-    type="button"
-    class="compare-btn"
-    class:active={showSecondBuild}
-    onclick={() => {
-      showSecondBuild = !showSecondBuild;
-      scheduleWrite();
-    }}>
-    {showSecondBuild ? "Hide comparison" : "Compare builds"}
-  </button>
-</section>
-
-<section class="main-grid" class:comparing={showSecondBuild}>
-  <div class="panel build-panel">
+<section class="main-grid">
+  <div class="panel">
     <BuildPanel
       bind:buildA={A}
       bind:buildB={B}
@@ -188,67 +233,66 @@
       bind:collapsed />
   </div>
 
-  <div class="panel results-panel-a">
-    <h3 class="results-title">
+  <div class="panel breakdown-panel">
+    <div>
       {#if showSecondBuild}
-        <BuildBadge build="a">Build A</BuildBadge>
-        {#if showIncrease}
-          <span class="pct-diff" class:positive={pctIncreaseA > 0} class:negative={pctIncreaseA < 0}>
-            {pctIncreaseA > 0 ? "+" : ""}{pctIncreaseA.toFixed(2)}% per turn
-          </span>
-        {/if}
+        <h3 class="breakdown-title"><BuildBadge build="a">Build A</BuildBadge></h3>
       {/if}
-    </h3>
-    <ResultsTable
-      results={resultsA}
-      vocation={A.stats.vocation}
-      rotation={A.rotation}
-      effectiveDpt={effectiveDptA}
-      effectiveDph={effectiveDphA}
-      damageFromCharms={damageFromCharmsA}
-      showHighlighting={showSecondBuild}
-      isDptHigher={isDptAHigher}
-      isDphHigher={isDphAHigher}
-      isDamageFromCharmsHigher={isDamageFromCharmsAHigher}
-      isHigher={isAHigher} />
-  </div>
-
-  {#if showSecondBuild}
-    <div class="panel results-panel-b">
-      <h3 class="results-title">
-        <BuildBadge build="b">Build B</BuildBadge>
-        {#if showIncrease}
-          <span class="pct-diff" class:positive={pctIncreaseB > 0} class:negative={pctIncreaseB < 0}>
-            {pctIncreaseB > 0 ? "+" : ""}{pctIncreaseB.toFixed(2)}% per turn
-          </span>
-        {/if}
-      </h3>
-      <ResultsTable
-        results={resultsB}
-        vocation={B.stats.vocation}
-        rotation={B.rotation}
-        effectiveDpt={effectiveDptB}
-        effectiveDph={effectiveDphB}
-        damageFromCharms={damageFromCharmsB}
-        showHighlighting={true}
-        isDptHigher={isDptBHigher}
-        isDphHigher={isDphBHigher}
-        isDamageFromCharmsHigher={isDamageFromCharmsBHigher}
-        isHigher={isBHigher} />
+      <SpellBreakdown
+        results={resultsA}
+        vocation={A.stats.vocation}
+        rotation={A.rotation}
+        showHighlighting={showSecondBuild}
+        isHigher={isAHigher} />
     </div>
-  {/if}
+
+    {#if showSecondBuild}
+      <div>
+        <h3 class="breakdown-title"><BuildBadge build="b">Build B</BuildBadge></h3>
+        <SpellBreakdown
+          results={resultsB}
+          vocation={B.stats.vocation}
+          rotation={B.rotation}
+          showHighlighting={true}
+          isHigher={isBHigher} />
+      </div>
+    {/if}
+  </div>
 </section>
 
 <style>
-  .toolbar {
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .build-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-left: auto;
+    min-width: 0;
+  }
+
+  .build-toolbar-row {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     align-items: center;
-    margin-bottom: 1rem;
+    justify-content: flex-end;
   }
 
-  .toolbar button {
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .build-toolbar button {
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--input-border);
     border-radius: 0.5rem;
@@ -257,8 +301,14 @@
     color: inherit;
   }
 
-  .toolbar button:hover {
+  .build-toolbar button:hover {
     background: var(--btn-hover-bg);
+  }
+
+  .main-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 
   .compare-btn.active {
@@ -270,6 +320,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
+    white-space: nowrap;
   }
 
   .build-name input {
@@ -278,6 +330,8 @@
     border: 1px solid var(--input-border);
     border-radius: 0.25rem;
     background: var(--input-bg);
+    width: 25rem;
+    min-width: 0;
     color: inherit;
   }
 
@@ -288,56 +342,18 @@
   }
 
   .panel {
-    display: grid;
-    grid-template-rows: auto 1fr;
     min-width: 0;
+    padding-bottom: 1rem;
   }
 
-  .results-title {
-    margin: 0 0 0.5rem 0;
+  .breakdown-panel {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 2rem;
   }
 
-  .pct-diff {
-    font-size: 0.9rem;
-    font-weight: 600;
-    padding: 0.25rem 0.5rem;
-    background: var(--input-bg);
-    border-radius: 0.25rem;
-  }
-
-  .pct-diff.positive {
-    color: var(--positive-color);
-  }
-
-  .pct-diff.negative {
-    color: var(--negative-color);
-  }
-
-  @media (min-width: 750px) {
-    .main-grid {
-      display: grid;
-      gap: 1rem;
-      grid-template-columns: 450px 420px;
-      grid-template-areas: "build resultsA";
-    }
-
-    .main-grid.comparing {
-      grid-template-columns: 620px 420px 420px;
-      grid-template-areas: "build resultsA resultsB";
-    }
-
-    .build-panel {
-      grid-area: build;
-    }
-    .results-panel-a {
-      grid-area: resultsA;
-    }
-    .results-panel-b {
-      grid-area: resultsB;
-    }
+  .breakdown-title {
+    margin: 0 0 0.5rem 0;
   }
 
   @media (max-width: 749px) {
@@ -347,40 +363,8 @@
       gap: 1.5rem;
     }
 
-    .build-panel {
-      width: 450px;
-      flex-shrink: 0;
-    }
-
-    .comparing .build-panel {
-      width: 620px;
-    }
-
-    .main-grid.comparing {
-      display: grid;
-      gap: 1.5rem;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-areas:
-        "build build"
-        "resultsA resultsB";
-    }
-
-    .main-grid.comparing .build-panel {
-      grid-area: build;
-    }
-
-    .main-grid.comparing .results-panel-a,
-    .main-grid.comparing .results-panel-b {
-      border-top: 1px solid var(--border-color);
-      padding-top: 1rem;
-    }
-
-    .main-grid.comparing .results-panel-a {
-      grid-area: resultsA;
-    }
-
-    .main-grid.comparing .results-panel-b {
-      grid-area: resultsB;
+    .summary-wrapper {
+      width: 100%;
     }
   }
 </style>

@@ -7,6 +7,7 @@
   import type { Build, BuildStats, SpellChoiceRef, Vocation } from "@lib/damage-calc/build-state";
   import { packSection, SECTION_TAG } from "@lib/damage-calc/section-clipboard";
   import { compactStats, expandStats } from "@lib/damage-calc/url-pack";
+  import BuildTable from "./BuildTable.svelte";
 
   let {
     buildA = $bindable(),
@@ -176,20 +177,6 @@
   }
 </script>
 
-<tr class="section-header">
-  <td>
-    <h4>
-      <button class="section-toggle" onclick={() => (collapsed = !collapsed)}>
-        {collapsed ? "▶" : "▼"} Basic Stats
-      </button>
-    </h4>
-  </td>
-  <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-</tr>
-{#if pasteTarget && !collapsed}
-  <ClipboardPasteRow sectionTag={SECTION_TAG.basicStats} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-{/if}
-
 {#snippet vocCell(build: Build, buildId: string, setVocation: (voc: Vocation) => void)}
   <td>
     <select
@@ -258,53 +245,64 @@
       type="number"
       step="any"
       inputmode="numeric"
+      autocomplete="off"
       class="input-{buildId}"
       value={build.stats[key]}
       oninput={(e) => setStat(key, e.currentTarget.value === "" ? null : Number(e.currentTarget.value))} />
   </td>
 {/snippet}
 
-{#if !collapsed}
-  <tr class="data-row" class:diff={statDiffers("vocation")}>
-    <td>Vocation</td>
-    {@render vocCell(buildA, "a", setVocationA)}
-    {#if showSecondBuild}
-      {@render vocCell(buildB, "b", setVocationB)}
-    {/if}
+<BuildTable title="Build Stats" tableClass="fixed-width-table" {showSecondBuild} bind:collapsed>
+  <tr class="section-header">
+    <td> </td>
+    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
   </tr>
-
-  {#if stanceRowVisible(0)}
-    <tr class="data-row" class:diff={stanceDiffers(0)}>
-      <td>Stance</td>
-      {@render stanceCell(buildA, "a", 0, setStatA)}
-      {#if showSecondBuild}
-        {@render stanceCell(buildB, "b", 0, setStatB)}
-      {/if}
-    </tr>
-  {/if}
-  {#if stanceRowVisible(1)}
-    <tr class="data-row" class:diff={stanceDiffers(1)}>
-      <td></td>
-      {@render stanceCell(buildA, "a", 1, setStatA)}
-      {#if showSecondBuild}
-        {@render stanceCell(buildB, "b", 1, setStatB)}
-      {/if}
-    </tr>
+  {#if pasteTarget && !collapsed}
+    <ClipboardPasteRow sectionTag={SECTION_TAG.basicStats} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
   {/if}
 
-  {#each statFields as field}
-    <tr class="data-row" class:diff={statDiffers(field.key)}>
-      {#if field.tooltip}
-        <td>
-          <Tooltip label={field.label} tip={field.tooltip} />
-        </td>
-      {:else}
-        <td>{field.label}</td>
-      {/if}
-      {@render inputCell(field.key, buildA, "a", setStatA)}
+  {#if !collapsed}
+    <tr class:diff={statDiffers("vocation")}>
+      <td>Vocation</td>
+      {@render vocCell(buildA, "a", setVocationA)}
       {#if showSecondBuild}
-        {@render inputCell(field.key, buildB, "b", setStatB)}
+        {@render vocCell(buildB, "b", setVocationB)}
       {/if}
     </tr>
-  {/each}
-{/if}
+
+    {#if stanceRowVisible(0)}
+      <tr class:diff={stanceDiffers(0)}>
+        <td>Stance</td>
+        {@render stanceCell(buildA, "a", 0, setStatA)}
+        {#if showSecondBuild}
+          {@render stanceCell(buildB, "b", 0, setStatB)}
+        {/if}
+      </tr>
+    {/if}
+    {#if stanceRowVisible(1)}
+      <tr class:diff={stanceDiffers(1)}>
+        <td></td>
+        {@render stanceCell(buildA, "a", 1, setStatA)}
+        {#if showSecondBuild}
+          {@render stanceCell(buildB, "b", 1, setStatB)}
+        {/if}
+      </tr>
+    {/if}
+
+    {#each statFields as field}
+      <tr class:diff={statDiffers(field.key)}>
+        {#if field.tooltip}
+          <td>
+            <Tooltip label={field.label} tip={field.tooltip} />
+          </td>
+        {:else}
+          <td>{field.label}</td>
+        {/if}
+        {@render inputCell(field.key, buildA, "a", setStatA)}
+        {#if showSecondBuild}
+          {@render inputCell(field.key, buildB, "b", setStatB)}
+        {/if}
+      </tr>
+    {/each}
+  {/if}
+</BuildTable>

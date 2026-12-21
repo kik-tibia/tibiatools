@@ -14,7 +14,7 @@
     text-align: center;
     font-weight: 600;
     font-size: 0.875rem;
-    padding: 0.25rem 0.5rem;
+    padding: 0.15rem 0.5rem;
     border-radius: 0.25rem;
   }
 

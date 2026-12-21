@@ -8,6 +8,7 @@
   import type { Build } from "@lib/damage-calc/build-state";
   import { packSection, SECTION_TAG } from "@lib/damage-calc/section-clipboard";
   import { compactWeapon, expandWeapon } from "@lib/damage-calc/url-pack";
+  import BuildTable from "./BuildTable.svelte";
 
   let {
     buildA = $bindable(),
@@ -147,151 +148,147 @@
   }
 </script>
 
-<tr class="section-header">
-  <td>
-    <h4>
-      <button class="section-toggle" onclick={() => (collapsed = !collapsed)}>
-        {collapsed ? "▶" : "▼"} Weapon
-      </button>
-    </h4>
-  </td>
-  <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-</tr>
-{#if pasteTarget && !collapsed}
-  <ClipboardPasteRow sectionTag={SECTION_TAG.weapon} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-{/if}
-{#if !collapsed}
-  <tr class="data-row">
-    <td></td>
-    <td>
-      <FuzzySelect selectType="weapons" build="a" all={weaponsForA} selectedIds={[]} onAdd={setWeaponA} />
-    </td>
-    {#if showSecondBuild}
-      <td>
-        <FuzzySelect selectType="weapons" build="b" all={weaponsForB} selectedIds={[]} onAdd={setWeaponB} />
-      </td>
-    {/if}
+<BuildTable title="Weapon" tableClass="fixed-width-table" {showSecondBuild} bind:collapsed>
+  <tr class="section-header">
+    <td> </td>
+    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
   </tr>
-  <tr class="data-row" class:diff={weaponDiffers}>
-    <td></td>
-    <td>
-      {#if weaponA}
-        <div class="selected-item">
-          <span class="selected-name selected-name-a">{weaponA.name}</span>
-          {#if weaponA.id !== 1}
-            <RemoveButton onclick={clearWeaponA} />
-          {/if}
-        </div>
-      {/if}
-    </td>
-    {#if showSecondBuild}
+  {#if pasteTarget && !collapsed}
+    <ClipboardPasteRow sectionTag={SECTION_TAG.weapon} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
+  {/if}
+  {#if !collapsed}
+    <tr>
+      <td></td>
       <td>
-        {#if weaponB}
+        <FuzzySelect selectType="weapons" build="a" all={weaponsForA} selectedIds={[]} onAdd={setWeaponA} />
+      </td>
+      {#if showSecondBuild}
+        <td>
+          <FuzzySelect selectType="weapons" build="b" all={weaponsForB} selectedIds={[]} onAdd={setWeaponB} />
+        </td>
+      {/if}
+    </tr>
+    <tr class:diff={weaponDiffers}>
+      <td></td>
+      <td>
+        {#if weaponA}
           <div class="selected-item">
-            <span class="selected-name selected-name-b">{weaponB.name}</span>
-            {#if weaponB.id !== 1}
-              <RemoveButton onclick={clearWeaponB} />
+            <span class="selected-name selected-name-a">{weaponA.name}</span>
+            {#if weaponA.id !== 1}
+              <RemoveButton onclick={clearWeaponA} />
             {/if}
           </div>
         {/if}
       </td>
-    {/if}
-  </tr>
-
-  {#if weaponA?.ammo || (showSecondBuild && weaponB?.ammo)}
-    <tr class="data-row">
-      <td></td>
-      <td>
-        {#if weaponA?.ammo}
-          <FuzzySelect selectType="ammo" build="a" all={availableAmmoA} selectedIds={[]} onAdd={setAmmoA} />
-        {/if}
-      </td>
       {#if showSecondBuild}
         <td>
-          {#if weaponB?.ammo}
-            <FuzzySelect selectType="ammo" build="b" all={availableAmmoB} selectedIds={[]} onAdd={setAmmoB} />
+          {#if weaponB}
+            <div class="selected-item">
+              <span class="selected-name selected-name-b">{weaponB.name}</span>
+              {#if weaponB.id !== 1}
+                <RemoveButton onclick={clearWeaponB} />
+              {/if}
+            </div>
           {/if}
         </td>
       {/if}
     </tr>
-    <tr class="data-row" class:diff={ammoDiffers}>
-      <td></td>
-      <td>
-        {#if weaponA?.ammo}
-          {#if buildA.weapon.ammoId}
-            {@const selectedAmmo = ammoRegistry.get(buildA.weapon.ammoId)}
-            {#if selectedAmmo}
-              <div class="selected-item">
-                <span class="selected-name selected-name-a">{selectedAmmo.name}</span>
-                <RemoveButton onclick={clearAmmoA} />
-              </div>
-            {/if}
-          {/if}
-        {/if}
-      </td>
-      {#if showSecondBuild}
+
+    {#if weaponA?.ammo || (showSecondBuild && weaponB?.ammo)}
+      <tr>
+        <td></td>
         <td>
-          {#if weaponB?.ammo}
-            {#if buildB.weapon.ammoId}
-              {@const selectedAmmo = ammoRegistry.get(buildB.weapon.ammoId)}
+          {#if weaponA?.ammo}
+            <FuzzySelect selectType="ammo" build="a" all={availableAmmoA} selectedIds={[]} onAdd={setAmmoA} />
+          {/if}
+        </td>
+        {#if showSecondBuild}
+          <td>
+            {#if weaponB?.ammo}
+              <FuzzySelect selectType="ammo" build="b" all={availableAmmoB} selectedIds={[]} onAdd={setAmmoB} />
+            {/if}
+          </td>
+        {/if}
+      </tr>
+      <tr class:diff={ammoDiffers}>
+        <td></td>
+        <td>
+          {#if weaponA?.ammo}
+            {#if buildA.weapon.ammoId}
+              {@const selectedAmmo = ammoRegistry.get(buildA.weapon.ammoId)}
               {#if selectedAmmo}
                 <div class="selected-item">
-                  <span class="selected-name selected-name-b">{selectedAmmo.name}</span>
-                  <RemoveButton onclick={clearAmmoB} />
+                  <span class="selected-name selected-name-a">{selectedAmmo.name}</span>
+                  <RemoveButton onclick={clearAmmoA} />
                 </div>
               {/if}
             {/if}
           {/if}
         </td>
-      {/if}
-    </tr>
-  {/if}
-
-  {#if canShieldA || (showSecondBuild && canShieldB)}
-    <tr class="data-row">
-      <td></td>
-      <td>
-        {#if canShieldA}
-          <FuzzySelect selectType="shields" build="a" all={allShields} selectedIds={[]} onAdd={setShieldA} />
+        {#if showSecondBuild}
+          <td>
+            {#if weaponB?.ammo}
+              {#if buildB.weapon.ammoId}
+                {@const selectedAmmo = ammoRegistry.get(buildB.weapon.ammoId)}
+                {#if selectedAmmo}
+                  <div class="selected-item">
+                    <span class="selected-name selected-name-b">{selectedAmmo.name}</span>
+                    <RemoveButton onclick={clearAmmoB} />
+                  </div>
+                {/if}
+              {/if}
+            {/if}
+          </td>
         {/if}
-      </td>
-      {#if showSecondBuild}
+      </tr>
+    {/if}
+
+    {#if canShieldA || (showSecondBuild && canShieldB)}
+      <tr>
+        <td></td>
         <td>
-          {#if canShieldB}
-            <FuzzySelect selectType="shields" build="b" all={allShields} selectedIds={[]} onAdd={setShieldB} />
+          {#if canShieldA}
+            <FuzzySelect selectType="shields" build="a" all={allShields} selectedIds={[]} onAdd={setShieldA} />
           {/if}
         </td>
-      {/if}
-    </tr>
-    <tr class="data-row" class:diff={shieldDiffers}>
-      <td></td>
-      <td>
-        {#if canShieldA && buildA.weapon.shieldId}
-          {@const selectedShield = shieldRegistry.get(buildA.weapon.shieldId)}
-          {#if selectedShield}
-            <div class="selected-item">
-              <span class="selected-name selected-name-a">{selectedShield.name}</span>
-              <RemoveButton onclick={clearShieldA} />
-            </div>
-          {/if}
+        {#if showSecondBuild}
+          <td>
+            {#if canShieldB}
+              <FuzzySelect selectType="shields" build="b" all={allShields} selectedIds={[]} onAdd={setShieldB} />
+            {/if}
+          </td>
         {/if}
-      </td>
-      {#if showSecondBuild}
+      </tr>
+      <tr class:diff={shieldDiffers}>
+        <td></td>
         <td>
-          {#if canShieldB && buildB.weapon.shieldId}
-            {@const selectedShield = shieldRegistry.get(buildB.weapon.shieldId)}
+          {#if canShieldA && buildA.weapon.shieldId}
+            {@const selectedShield = shieldRegistry.get(buildA.weapon.shieldId)}
             {#if selectedShield}
               <div class="selected-item">
-                <span class="selected-name selected-name-b">{selectedShield.name}</span>
-                <RemoveButton onclick={clearShieldB} />
+                <span class="selected-name selected-name-a">{selectedShield.name}</span>
+                <RemoveButton onclick={clearShieldA} />
               </div>
             {/if}
           {/if}
         </td>
-      {/if}
-    </tr>
+        {#if showSecondBuild}
+          <td>
+            {#if canShieldB && buildB.weapon.shieldId}
+              {@const selectedShield = shieldRegistry.get(buildB.weapon.shieldId)}
+              {#if selectedShield}
+                <div class="selected-item">
+                  <span class="selected-name selected-name-b">{selectedShield.name}</span>
+                  <RemoveButton onclick={clearShieldB} />
+                </div>
+              {/if}
+            {/if}
+          </td>
+        {/if}
+      </tr>
+    {/if}
   {/if}
-{/if}
+</BuildTable>
 
 <style>
   .selected-item {
@@ -302,7 +299,8 @@
   }
 
   .selected-name {
-    font-size: 0.9rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
     text-decoration-line: underline;
     text-decoration-thickness: 0.1rem;
   }

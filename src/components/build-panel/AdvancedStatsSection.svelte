@@ -5,6 +5,7 @@
   import type { Build, BuildStats, ImbuementElement } from "@lib/damage-calc/build-state";
   import { packSection, SECTION_TAG } from "@lib/damage-calc/section-clipboard";
   import { compactStats, expandStats } from "@lib/damage-calc/url-pack";
+  import BuildTable from "./BuildTable.svelte";
 
   let {
     buildA = $bindable(),
@@ -184,6 +185,7 @@
       type="number"
       step="any"
       inputmode="numeric"
+      autocomplete="off"
       class="input-{buildId}"
       value={build.stats[key]}
       oninput={(e) => setStat(key, e.currentTarget.value === "" ? null : Number(e.currentTarget.value))} />
@@ -197,69 +199,69 @@
 )}
   <td>
     <div class="tiered-select-cell">
-      <select
-        class="tiered-select-type input-{buildId}"
-        value={build.stats.imbuementElement ?? ""}
-        onchange={(e) => setImbuementElement(build, setStat, e.currentTarget.value)}>
-        <option value="">No imbuement</option>
-        {#each imbuementElements as el}
-          <option value={el}>{capitalize(el)}</option>
-        {/each}
-      </select>
-      <select
-        class="tiered-select-tier input-{buildId}"
-        disabled={build.stats.imbuementElement === null}
-        value={build.stats.imbuementValue ?? ""}
-        onchange={(e) => setImbuementValue(setStat, e.currentTarget.value)}>
-        <option value="" disabled>—</option>
-        {#each imbuementTiers as tier}
-          <option value={tier.value}>{tier.label}</option>
-        {/each}
-      </select>
+      <div class="tiered-select-type">
+        <select
+          class="input-{buildId}"
+          value={build.stats.imbuementElement ?? ""}
+          onchange={(e) => setImbuementElement(build, setStat, e.currentTarget.value)}>
+          <option value="">No imbuement</option>
+          {#each imbuementElements as el}
+            <option value={el}>{capitalize(el)}</option>
+          {/each}
+        </select>
+      </div>
+      <div class="tiered-select-tier">
+        <select
+          class="input-{buildId}"
+          disabled={build.stats.imbuementElement === null}
+          value={build.stats.imbuementValue ?? ""}
+          onchange={(e) => setImbuementValue(setStat, e.currentTarget.value)}>
+          <option value="" disabled>—</option>
+          {#each imbuementTiers as tier}
+            <option value={tier.value}>{tier.label}</option>
+          {/each}
+        </select>
+      </div>
     </div>
   </td>
 {/snippet}
 
-<tr class="section-header">
-  <td>
-    <h4>
-      <button class="section-toggle" onclick={() => (collapsed = !collapsed)}>
-        {collapsed ? "▶" : "▼"} Advanced Stats
-      </button>
-    </h4>
-  </td>
-  <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-</tr>
-{#if pasteTarget && !collapsed}
-  <ClipboardPasteRow sectionTag={SECTION_TAG.advancedStats} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-{/if}
+<BuildTable title="Advanced Stats" tableClass="fixed-width-table" {showSecondBuild} bind:collapsed>
+  <tr class="section-header">
+    <td> </td>
+    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
+  </tr>
+  {#if pasteTarget && !collapsed}
+    <ClipboardPasteRow sectionTag={SECTION_TAG.advancedStats} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
+  {/if}
 
-{#if !collapsed}
-  {#each statFields as field}
-    <tr class="data-row" class:diff={statDiffers(field.key)}>
-      {#if field.tooltip}
-        <td>
-          <Tooltip label={field.label} tip={field.tooltip} />
-        </td>
-      {:else}
-        <td>{field.label}</td>
-      {/if}
-      {@render inputCell(field.key, buildA, "a", setStatA)}
+  {#if !collapsed}
+    {#each statFields as field}
+      <tr class:diff={statDiffers(field.key)}>
+        {#if field.tooltip}
+          <td>
+            <Tooltip label={field.label} tip={field.tooltip} />
+          </td>
+        {:else}
+          <td>{field.label}</td>
+        {/if}
+        {@render inputCell(field.key, buildA, "a", setStatA)}
+        {#if showSecondBuild}
+          {@render inputCell(field.key, buildB, "b", setStatB)}
+        {/if}
+      </tr>
+    {/each}
+
+    <tr class:diff={imbuementDiffers()}>
+      <td>
+        <Tooltip
+          label="Elemental Attack Imbuement"
+          tip="Converts a % of the weapon's physical damage to the chosen element.<br/>This should only be used for physical single target weapons." />
+      </td>
+      {@render imbuementCell(buildA, "a", setStatA)}
       {#if showSecondBuild}
-        {@render inputCell(field.key, buildB, "b", setStatB)}
+        {@render imbuementCell(buildB, "b", setStatB)}
       {/if}
     </tr>
-  {/each}
-
-  <tr class="data-row" class:diff={imbuementDiffers()}>
-    <td>
-      <Tooltip
-        label="Elemental Attack Imbuement"
-        tip="Converts a % of the weapon's physical damage to the chosen element.<br/>This should only be used for physical single target weapons." />
-    </td>
-    {@render imbuementCell(buildA, "a", setStatA)}
-    {#if showSecondBuild}
-      {@render imbuementCell(buildB, "b", setStatB)}
-    {/if}
-  </tr>
-{/if}
+  {/if}
+</BuildTable>

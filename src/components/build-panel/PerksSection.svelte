@@ -9,6 +9,7 @@
   import type { Build } from "@lib/damage-calc/build-state";
   import { packSection, SECTION_TAG } from "@lib/damage-calc/section-clipboard";
   import { compactPerks, expandPerks } from "@lib/damage-calc/url-pack";
+  import BuildTable from "./BuildTable.svelte";
 
   let {
     buildA = $bindable(),
@@ -140,6 +141,15 @@
   }
 </script>
 
+{#snippet labels()}
+  <td class="sub-header">
+    <div class="cell-row">
+      <span class="full-width-label"></span>
+      <span class="remove-width-label"></span>
+    </div>
+  </td>
+{/snippet}
+
 {#snippet perkCell(
   build: Build,
   buildId: string,
@@ -151,117 +161,119 @@
   {@const revelation = perkRegistry.get(perkId)?.revelation ?? false}
   <td>
     {#if build.perks.some((p) => p.id === perkId)}
-      <div class="input-with-remove">
-        {#if revelation}
-          <select
-            class="tiered-select-tier input-{buildId}"
-            value={build.perks.find((p) => p.id === perkId)?.value ?? 0}
-            onchange={(e) => setPerkValue(perkId, Number(e.currentTarget.value))}>
-            {#each revelationTiers as tier}
-              <option value={tier.value}>{tier.label}</option>
-            {/each}
-          </select>
-        {:else if perkRegistry.get(perkId)?.bonusType === "focus-mastery"}
-          {@const options = focusMasteryOptions(build)}
-
-          <Tooltip tip="Choose the spell that you cast after UE<br/> that receives the bonus damage." wrap>
+      <div class="cell-row">
+        <div class="slot">
+          {#if revelation}
             <select
-              class="tiered-select-tier focus-spell-select input-{buildId}"
+              class="input-{buildId}"
               value={build.perks.find((p) => p.id === perkId)?.value ?? 0}
               onchange={(e) => setPerkValue(perkId, Number(e.currentTarget.value))}>
-              <option value={0}>Choose spell</option>
-              {#each options as opt (opt.id)}
-                <option value={opt.id}>{opt.name}</option>
+              {#each revelationTiers as tier}
+                <option value={tier.value}>{tier.label}</option>
               {/each}
             </select>
-          </Tooltip>
-        {:else if binary && !build.stats.baseMagicLevel}
-          <span class="perk-toggle input-{buildId}">
-            <Tooltip tip="Requires setting Base Magic Level<br/>in Advanced Stats">Error</Tooltip>
-          </span>
-        {:else if binary}
-          <span class="perk-toggle input-{buildId}">
-            <img class="perk-check" src="/check.svg" alt="" width="12" height="12" />
-          </span>
-        {:else if (perkRegistry.get(perkId)?.bonusType === "alpha-strike" || perkRegistry.get(perkId)?.bonusType === "omega-strike") && (build.rotation.length == 0 || build.targets.length == 0)}
-          <span class="perk-toggle input-{buildId}">
-            <Tooltip tip="For more accurate results,<br/>set Rotation and Targets">Error</Tooltip>
-          </span>
-          <input
-            type="number"
-            step="any"
-            class="input-{buildId}"
-            value={build.perks.find((p) => p.id === perkId)?.value ?? 0}
-            oninput={(e) => setPerkValue(perkId, Number(e.currentTarget.value))} />
-        {:else}
-          <input
-            type="number"
-            step="any"
-            class="input-{buildId}"
-            value={build.perks.find((p) => p.id === perkId)?.value ?? 0}
-            oninput={(e) => setPerkValue(perkId, Number(e.currentTarget.value))} />
-        {/if}
+          {:else if perkRegistry.get(perkId)?.bonusType === "focus-mastery"}
+            {@const options = focusMasteryOptions(build)}
+
+            <Tooltip tip="Choose the spell that you cast after UE<br/> that receives the bonus damage." wrap>
+              <select
+                class="focus-spell-select input-{buildId}"
+                value={build.perks.find((p) => p.id === perkId)?.value ?? 0}
+                onchange={(e) => setPerkValue(perkId, Number(e.currentTarget.value))}>
+                <option value={0}>Choose spell</option>
+                {#each options as opt (opt.id)}
+                  <option value={opt.id}>{opt.name}</option>
+                {/each}
+              </select>
+            </Tooltip>
+          {:else if binary && !build.stats.baseMagicLevel}
+            <span class="error-tip input-{buildId}">
+              <Tooltip tip="Requires setting Base Magic Level<br/>in Advanced Stats">Error</Tooltip>
+            </span>
+          {:else if binary}
+            <span class="error-tip input-{buildId}">
+              <img class="perk-check" src="/check.svg" alt="" width="12" height="12" />
+            </span>
+          {:else if (perkRegistry.get(perkId)?.bonusType === "alpha-strike" || perkRegistry.get(perkId)?.bonusType === "omega-strike") && (build.rotation.length == 0 || build.targets.length == 0)}
+            <span class="error-tip input-{buildId}">
+              <Tooltip tip="For more accurate results,<br/>set Rotation and Targets">Error</Tooltip>
+            </span>
+            <input
+              type="number"
+              step="any"
+              autocomplete="off"
+              class="input-{buildId}"
+              value={build.perks.find((p) => p.id === perkId)?.value ?? 0}
+              oninput={(e) => setPerkValue(perkId, Number(e.currentTarget.value))} />
+          {:else}
+            <input
+              type="number"
+              step="any"
+              autocomplete="off"
+              class="input-{buildId}"
+              value={build.perks.find((p) => p.id === perkId)?.value ?? 0}
+              oninput={(e) => setPerkValue(perkId, Number(e.currentTarget.value))} />
+          {/if}
+        </div>
         <RemoveButton onclick={() => removePerk(perkId)} />
       </div>
     {:else}
-      <div class="add-placeholder">
+      <div class="slot add-placeholder">
         <button type="button" class="add-btn input-{buildId}" onclick={() => setPerkValue(perkId, 0)}>+</button>
       </div>
     {/if}
   </td>
 {/snippet}
 
-<tr class="section-header">
-  <td>
-    <h4>
-      <button class="section-toggle" onclick={() => (collapsed = !collapsed)}>
-        {collapsed ? "▶" : "▼"} Perks
-      </button>
-    </h4>
-  </td>
-  <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-</tr>
-{#if pasteTarget && !collapsed}
-  <ClipboardPasteRow sectionTag={SECTION_TAG.perks} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-{/if}
-
-{#if !collapsed}
-  <tr class="data-row">
-    <td>
-      <FuzzySelect selectType="perks" all={selectablePerks} selectedIds={perkOrder} onAdd={addPerk} />
-    </td>
+<BuildTable title="Perks" tableClass="variable-width-table perks-table" {showSecondBuild} bind:collapsed>
+  <tr class="section-header">
     <td></td>
-    {#if showSecondBuild}<td></td>{/if}
+    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
   </tr>
+  {#if pasteTarget && !collapsed}
+    <ClipboardPasteRow sectionTag={SECTION_TAG.perks} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
+  {/if}
 
-  {#each perkOrder as id (id)}
-    {@const def = perkRegistry.get(id)}
-    {#if def}
-      <tr class="data-row" class:diff={perkDiffers(id)}>
-        {#if def.bonusType.includes("pierce")}
-          <td class="item-name">
-            <Tooltip
-              tip="If this pierce perk comes from a weapon proficiency, choose the <b>weapon</b> pierce type which does not affect charms. Otherwise choose the <b>regular</b> pierce type which does affect charms.">
-              {def.name}
-            </Tooltip>
-          </td>
-        {:else if def.bonusType.startsWith("homing-missile")}
-          <td class="item-name">
-            <Tooltip tip="Enter the level% damage (200 or 300)">
-              {def.name}
-            </Tooltip>
-          </td>
-        {:else}
-          <td class="item-name">{def.name}</td>
-        {/if}
-        {@render perkCell(buildA, "a", id, setPerkValueA, removePerkA)}
-        {#if showSecondBuild}
-          {@render perkCell(buildB, "b", id, setPerkValueB, removePerkB)}
-        {/if}
-      </tr>
-    {/if}
-  {/each}
-{/if}
+  {#if !collapsed}
+    <tr>
+      <td>
+        <FuzzySelect selectType="perks" all={selectablePerks} selectedIds={perkOrder} onAdd={addPerk} />
+      </td>
+      {@render labels()}
+      {#if showSecondBuild}
+        {@render labels()}
+      {/if}
+    </tr>
+
+    {#each perkOrder as id (id)}
+      {@const def = perkRegistry.get(id)}
+      {#if def}
+        <tr class:diff={perkDiffers(id)}>
+          {#if def.bonusType.includes("pierce")}
+            <td class="item-name">
+              <Tooltip
+                tip="If this pierce perk comes from a weapon proficiency, choose the <b>weapon</b> pierce type which does not affect charms. Otherwise choose the <b>regular</b> pierce type which does affect charms.">
+                {def.name}
+              </Tooltip>
+            </td>
+          {:else if def.bonusType.startsWith("homing-missile")}
+            <td class="item-name">
+              <Tooltip tip="Enter the level% damage (200 or 300)">
+                {def.name}
+              </Tooltip>
+            </td>
+          {:else}
+            <td class="item-name">{def.name}</td>
+          {/if}
+          {@render perkCell(buildA, "a", id, setPerkValueA, removePerkA)}
+          {#if showSecondBuild}
+            {@render perkCell(buildB, "b", id, setPerkValueB, removePerkB)}
+          {/if}
+        </tr>
+      {/if}
+    {/each}
+  {/if}
+</BuildTable>
 
 <style>
   .focus-spell-select {
@@ -270,5 +282,9 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  select {
+    text-align: center;
   }
 </style>

@@ -1,3 +1,9 @@
+/* ----- vars ----- */
+:root {
+  --header-cell-padding: 0rem 0.4rem;
+}
+
+/* ----- dark colour scheme ----- */
 :root {
   color-scheme: light dark;
 
@@ -67,6 +73,7 @@
   --mobile-border: hsl(0 0% 30%);
 }
 
+/* ----- light colour scheme ----- */
 :root[data-theme="light"] {
   /* Page */
   --page-bg: hsl(220 8% 98%);
@@ -134,6 +141,8 @@
   --mobile-border: hsl(0 0% 85%);
 }
 
+/* ----- body ----- */
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
@@ -143,9 +152,7 @@ body {
   overflow-y: scroll;
 }
 
-a {
-  color: var(--link-color);
-}
+/* ----- page width ----- */
 
 main,
 footer {
@@ -154,9 +161,17 @@ footer {
   padding: 0.5rem;
 }
 
-.page-title {
-  text-align: center;
-  padding: 0.5rem 1rem 0;
+/* ----- header and nav bar ----- */
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 1532px;
+  margin: 0 auto;
+  padding: 1rem;
 }
 
 .header-wrap {
@@ -171,23 +186,23 @@ footer {
   flex: 1;
 }
 
-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  max-width: 1532px;
-  margin: 0 auto;
-  padding: 1rem;
+nav a {
+  margin-right: 0.75rem;
+  text-decoration: none;
 }
 
-thead th {
-  background: var(--table-header-bg);
+nav a.active {
+  text-decoration: underline;
 }
-tbody td {
-  background: var(--table-body-bg);
+
+/* ----- page title ----- */
+
+.page-title {
+  text-align: center;
+  padding: 0.5rem 1rem 0;
 }
+
+/* ----- footer ----- */
 
 footer {
   margin-top: 3rem;
@@ -213,16 +228,37 @@ footer .discord-link:hover {
   text-decoration: underline;
 }
 
-nav a {
-  margin-right: 0.75rem;
-  text-decoration: none;
+/* ----- anchors ----- */
+
+a {
+  color: var(--link-color);
 }
 
-nav a.active {
-  text-decoration: underline;
+/* ----- inputs ----- */
+
+input[type="number"] {
+  appearance: textfield;
 }
 
-table.data-table {
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ----- tables ----- */
+
+thead th {
+  background: var(--table-header-bg);
+  height: 2.2rem;
+}
+tbody td {
+  background: var(--table-body-bg);
+}
+
+/* ----- data-table ----- */
+
+.data-table {
   width: 100%;
   border-collapse: collapse;
   border: 1px solid var(--border-color);
@@ -231,50 +267,52 @@ table.data-table {
 }
 
 .data-table thead th {
-  text-align: left;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border-color);
   font-weight: 600;
+  text-align: left;
+  border: 1px solid var(--border-color);
+  padding: 0rem 0.75rem;
 }
 
 .data-table td {
-  padding: 0.4rem 0.4rem;
   border-bottom: 1px solid var(--border-color);
+  padding: 0.4rem 0.4rem;
 }
 
 .data-table .num {
   text-align: right;
 }
 
+/* ----- stacked-table responsive rules ----- */
+
 @media (max-width: 749px) {
-  .data-table thead {
+  .stacked-table thead {
     display: none;
   }
 
-  .data-table,
-  .data-table tbody,
-  .data-table tr,
-  .data-table td {
+  .stacked-table,
+  .stacked-table tbody,
+  .stacked-table tr,
+  .stacked-table td {
     display: block;
     width: 100%;
     box-sizing: border-box;
   }
 
-  .data-table {
+  .stacked-table {
     overflow: hidden;
   }
 
-  .data-table tr {
+  .stacked-table tr {
     border-bottom: 1px solid var(--mobile-border);
   }
 
-  .data-table td {
+  .stacked-table td {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
   }
 
-  .data-table td.num::before {
+  .stacked-table td.num::before {
     content: attr(data-label);
     text-align: left;
     opacity: 0.7;

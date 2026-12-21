@@ -9,6 +9,7 @@
   import type { Build, CreatureChoiceRef } from "@lib/damage-calc/build-state";
   import { packSection, SECTION_TAG } from "@lib/damage-calc/section-clipboard";
   import { compactTargets, expandTargets } from "@lib/damage-calc/url-pack";
+  import BuildTable from "./BuildTable.svelte";
 
   let {
     buildA = $bindable(),
@@ -156,6 +157,19 @@
   }
 </script>
 
+{#snippet labels()}
+  <td class="sub-header">
+    <div class="cell-row">
+      <span class="full-width-label">
+        {#if targetOrder.length > 0}
+          Ratio and Charm
+        {/if}
+      </span>
+      <span class="remove-width-label"></span>
+    </div>
+  </td>
+{/snippet}
+
 {#snippet ratioCell(
   build: Build,
   buildId: string,
@@ -165,17 +179,20 @@
 )}
   <td>
     {#if build.targets.some((t) => t.id === targetId)}
-      <div class="input-with-remove">
-        <input
-          type="number"
-          step="any"
-          class="input-{buildId}"
-          value={build.targets.find((t) => t.id === targetId)?.ratio ?? 1}
-          oninput={(e) => setRatio(targetId, Number(e.currentTarget.value))} />
+      <div class="cell-row">
+        <div class="slot">
+          <input
+            type="number"
+            step="any"
+            autocomplete="off"
+            class="input-{buildId}"
+            value={build.targets.find((t) => t.id === targetId)?.ratio ?? 1}
+            oninput={(e) => setRatio(targetId, Number(e.currentTarget.value))} />
+        </div>
         <RemoveButton onclick={() => removeTarget(targetId)} />
       </div>
     {:else}
-      <div class="add-placeholder">
+      <div class="slot add-placeholder">
         <button type="button" class="add-btn input-{buildId}" onclick={() => setRatio(targetId, 1)}>+</button>
       </div>
     {/if}
@@ -199,14 +216,14 @@
             ? "Mana Points"
             : null}
       <div class="tiered-select-cell">
-        <div class="tiered-select-type-wrap" class:has-warn={missingStat !== null}>
-          {#if missingStat}
-            <span class="tiered-select-warn input-{buildId}">
-              <Tooltip tip="Requires setting {missingStat}<br/>in Advanced Stats">Error</Tooltip>
-            </span>
-          {/if}
+        {#if missingStat}
+          <span class="error-tip input-{buildId}">
+            <Tooltip tip="Requires setting {missingStat}<br/>in Advanced Stats">Error</Tooltip>
+          </span>
+        {/if}
+        <div class="tiered-select-type">
           <select
-            class="tiered-select-type input-{buildId}"
+            class="input-{buildId}"
             value={target?.charmId ?? ""}
             onchange={(e) => setCharmIdFor(target, setCharm, targetId, e.currentTarget.value)}>
             <option value="">No charm</option>
@@ -215,100 +232,67 @@
             {/each}
           </select>
         </div>
-        <select
-          class="tiered-select-tier input-{buildId}"
-          disabled={target?.charmId == null}
-          value={target?.charmTier ?? ""}
-          onchange={(e) => setCharmTierFor(target, setCharm, e.currentTarget.value)}>
-          <option value="" disabled>—</option>
-          {#each charmTiers as tier}
-            <option value={tier}>T{tier}</option>
-          {/each}
-        </select>
+
+        <div class="tiered-select-tier">
+          <select
+            class="input-{buildId}"
+            disabled={target?.charmId == null}
+            value={target?.charmTier ?? ""}
+            onchange={(e) => setCharmTierFor(target, setCharm, e.currentTarget.value)}>
+            <option value="" disabled>—</option>
+            {#each charmTiers as tier}
+              <option value={tier}>T{tier}</option>
+            {/each}
+          </select>
+        </div>
       </div>
     {/if}
   </td>
 {/snippet}
 
-<tr class="section-header">
-  <td>
-    <h4>
-      <button class="section-toggle" onclick={() => (collapsed = !collapsed)}>
-        {collapsed ? "▶" : "▼"} Targets
-      </button>
-    </h4>
-  </td>
-  <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-</tr>
-{#if pasteTarget && !collapsed}
-  <ClipboardPasteRow sectionTag={SECTION_TAG.targets} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-{/if}
-
-{#if !collapsed}
-  <tr class="data-row">
-    <td>
-      <FuzzySelect selectType="targets" all={allCreatures} selectedIds={targetOrder} onAdd={addTarget} />
-    </td>
-
-    <td class="sub-header">
-      {#if targetOrder.length > 0}
-        <div class="ratio-label">
-          <span>Ratio and Charm</span>
-        </div>
-      {/if}
-    </td>
-    {#if showSecondBuild}
-      <td class="sub-header">
-        {#if targetOrder.length > 0}
-          <div class="ratio-label">
-            <span>Ratio and Charm</span>
-          </div>
-        {/if}
-      </td>
-    {/if}
+<BuildTable title="Targets" tableClass="variable-width-table targets-table" {showSecondBuild} bind:collapsed>
+  <tr class="section-header">
+    <td> </td>
+    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
   </tr>
+  {#if pasteTarget && !collapsed}
+    <ClipboardPasteRow sectionTag={SECTION_TAG.targets} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
+  {/if}
 
-  {#each targetOrder as id (id)}
-    {@const def = creatureRegistry.get(id)}
-    {#if def}
-      <tr class="data-row group-start" class:diff={targetDiffers(id)}>
-        <td class="item-name" rowspan="2">{def.name}</td>
-        {@render ratioCell(buildA, "a", id, setTargetRatioA, removeTargetA)}
-        {#if showSecondBuild}
-          {@render ratioCell(buildB, "b", id, setTargetRatioB, removeTargetB)}
-        {/if}
-      </tr>
-      <tr class="data-row" class:diff={targetDiffers(id)}>
-        {@render charmCell(buildA, "a", id, setTargetCharmA)}
-        {#if showSecondBuild}
-          {@render charmCell(buildB, "b", id, setTargetCharmB)}
-        {/if}
-      </tr>
-    {/if}
-  {/each}
-{/if}
+  {#if !collapsed}
+    <tr>
+      <td>
+        <FuzzySelect selectType="targets" all={allCreatures} selectedIds={targetOrder} onAdd={addTarget} />
+      </td>
+      {@render labels()}
+      {#if showSecondBuild}
+        {@render labels()}
+      {/if}
+    </tr>
+
+    {#each targetOrder as id (id)}
+      {@const def = creatureRegistry.get(id)}
+      {#if def}
+        <tr class="group-start" class:diff={targetDiffers(id)}>
+          <td class="item-name" rowspan="2">{def.name}</td>
+          {@render ratioCell(buildA, "a", id, setTargetRatioA, removeTargetA)}
+          {#if showSecondBuild}
+            {@render ratioCell(buildB, "b", id, setTargetRatioB, removeTargetB)}
+          {/if}
+        </tr>
+        <tr class:diff={targetDiffers(id)}>
+          {@render charmCell(buildA, "a", id, setTargetCharmA)}
+          {#if showSecondBuild}
+            {@render charmCell(buildB, "b", id, setTargetCharmB)}
+          {/if}
+        </tr>
+      {/if}
+    {/each}
+  {/if}
+</BuildTable>
 
 <style>
-  .sub-header {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    padding-bottom: 0;
-    vertical-align: bottom;
-  }
-
-  .ratio-label {
-    display: flex;
-    gap: 0.25rem;
-    padding-right: 1.65rem; /* account for remove button width */
-  }
-
-  .ratio-label span {
-    flex: 1;
-    text-align: center;
-  }
-
-  /* Horizontal divider between target entries (each target spans a ratio + charm row). */
-  .group-start td {
-    border-top: 1px solid var(--sub-border-color);
+  .tiered-select-cell {
+    width: calc(var(--build-input-full-width) + var(--build-element-gap) + var(--remove-btn-width));
   }
 </style>

@@ -70,7 +70,7 @@
 <div class="forge-results">
   <div class="panel">
     <h3>Convergence Fusion</h3>
-    <table class="data-table">
+    <table class="data-table stacked-table">
       <thead>
         <tr>
           <th class="desc">Tier</th>
@@ -92,7 +92,7 @@
 
   <div class="panel">
     <h3>Convergence Transfer</h3>
-    <table class="data-table">
+    <table class="data-table stacked-table">
       <thead>
         <tr>
           <th class="desc">Tier</th>
@@ -114,7 +114,7 @@
 
   <div class="panel">
     <h3>Transfer</h3>
-    <table class="data-table">
+    <table class="data-table stacked-table">
       <thead>
         <tr>
           <th class="desc">Tier</th>
@@ -138,7 +138,7 @@
     <h3>
       <Tooltip label="Fusion (base only)" tip="Fusion of the base items,<br/>not transferring to the BIS item" />
     </h3>
-    <table class="data-table">
+    <table class="data-table stacked-table">
       <thead>
         <tr>
           <th class="desc">Tier</th>
@@ -164,7 +164,7 @@
         label="Fusion (same slot base only)"
         tip="Fusion of the same slot base items,<br/>not transferring to the BIS item" />
     </h3>
-    <table class="data-table">
+    <table class="data-table stacked-table">
       <thead>
         <tr>
           <th class="desc">Tier</th>
@@ -253,17 +253,6 @@
     color: var(--text-muted);
   }
 
-  input[type="number"] {
-    -moz-appearance: textfield;
-    appearance: textfield;
-  }
-
-  input[type="number"]::-webkit-outer-spin-button,
-  input[type="number"]::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
   .forge-results {
     display: flex;
     flex-wrap: wrap;
@@ -290,20 +279,20 @@
   }
 
   @media (min-width: 750px) {
-    .data-table {
+    .stacked-table {
       table-layout: fixed;
     }
-    .data-table th:nth-child(1) {
+    .stacked-table th:nth-child(1) {
       width: 20%;
     }
-    .data-table th:nth-child(2),
-    .data-table th:nth-child(3) {
+    .stacked-table th:nth-child(2),
+    .stacked-table th:nth-child(3) {
       width: 40%;
     }
   }
 
   @media (max-width: 749px) {
-    .data-table td.tier {
+    .stacked-table td.tier {
       grid-template-columns: 1fr;
     }
   }

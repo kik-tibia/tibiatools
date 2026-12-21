@@ -8,6 +8,7 @@
   import type { Build, SpellChoiceRef } from "@lib/damage-calc/build-state";
   import { packSection, SECTION_TAG } from "@lib/damage-calc/section-clipboard";
   import { compactRotation, expandRotation } from "@lib/damage-calc/url-pack";
+  import BuildTable from "./BuildTable.svelte";
 
   let {
     buildA = $bindable(),
@@ -259,16 +260,23 @@
     else buildB = { ...buildB, rotation: pasted };
     pasteTarget = null;
   }
+
+  const rotationColLabels = ["Ratio", "Targets"];
 </script>
 
 {#snippet labels()}
   <td class="sub-header">
-    {#if rotationOrder.length > 0}
-      <div class="rotation-labels">
-        <span>Ratio</span>
-        <span>Targets</span>
-      </div>
-    {/if}
+    <div class="cell-row">
+      {#if rotationOrder.length > 0}
+        {#each rotationColLabels as label (label)}
+          <span class="half-width-label">{label}</span>
+        {/each}
+      {:else}
+        <span class="half-width-label"></span>
+        <span class="half-width-label"></span>
+      {/if}
+      <span class="remove-width-label"></span>
+    </div>
   </td>
 {/snippet}
 
@@ -280,8 +288,8 @@
       {@const owner = scopeRatioOwner(build, scope)}
       {@const stages = stagesOf(scope)}
       <div class="group-cell">
-        <div class="group-head">
-          {#if stages.length > 1 && stageSpell}
+        <div class="cell-row">
+          {#if stageSpell}
             <select
               class="stage-select input-{b}"
               value={stageSpell.id}
@@ -290,30 +298,28 @@
                 <option value={st.id}>Stage {st.stage}</option>
               {/each}
             </select>
-          {:else if stageSpell}
-            <span class="stage-static">Stage {stageSpell.stage}</span>
           {/if}
           <RemoveButton onclick={() => removeScope(b, scope)} />
         </div>
         {#if stageSpell && stageSpell.spells.length > 1}
           <!-- Bundled stage: shared ratio (on the owner) on its own row, then a labelled targets row each. -->
           {#if owner}
-            <div class="ratio-line">
-              <input
-                type="number"
-                step="any"
-                class="input-{b}"
-                value={spellChoiceRefById(build, owner.id)?.ratio ?? 1}
-                oninput={(e) => setRatio(b, owner.id, Number(e.currentTarget.value))} />
-            </div>
+            <input
+              type="number"
+              step="any"
+              autocomplete="off"
+              class="input-{b}"
+              value={spellChoiceRefById(build, owner.id)?.ratio ?? 1}
+              oninput={(e) => setRatio(b, owner.id, Number(e.currentTarget.value))} />
           {/if}
           {#each stageSpell.spells as sid, k (k)}
             {@const entry = spellChoiceRefById(build, sid)}
-            <div class="targets-line">
-              <span class="row-label">{spellRegistry.get(sid)?.targetsLabel ?? ""}</span>
+            <div class="cell-row">
+              <span class="targets-row-label">{spellRegistry.get(sid)?.targetsLabel ?? ""}</span>
               <input
                 type="number"
                 step="any"
+                autocomplete="off"
                 class="input-{b}"
                 value={entry?.targets ?? 1}
                 oninput={(e) => setTargets(b, sid, Number(e.currentTarget.value))} />
@@ -322,24 +328,27 @@
         {:else if stageSpell}
           <!-- Single spell (e.g. stage 0, or Divine Grenade): ratio + targets on one line, like a regular spell. -->
           {@const entry = spellChoiceRefById(build, stageSpell.id)}
-          <div class="sub-grid">
+          <div class="cell-row">
             <input
               type="number"
               step="any"
+              autocomplete="off"
               class="input-{b}"
               value={entry?.ratio ?? 1}
               oninput={(e) => setRatio(b, stageSpell.id, Number(e.currentTarget.value))} />
             <input
               type="number"
               step="any"
+              autocomplete="off"
               class="input-{b}"
               value={entry?.targets ?? 1}
               oninput={(e) => setTargets(b, stageSpell.id, Number(e.currentTarget.value))} />
-            <span class="cell-spacer" aria-hidden="true"></span>
+            <span class="remove-width-label" aria-hidden="true"></span>
           </div>
         {/if}
       </div>
     {:else if vocationCanCast(scope, build.stats.vocation)}
+      <!-- this only fills 2 cells of width, which looks weird for advanced mode with more columns (same for the singleCell snippet) -->
       <div class="add-placeholder">
         <button type="button" class="add-btn input-{b}" onclick={() => addGroup(b, scope)}>+</button>
       </div>
@@ -352,13 +361,14 @@
   <td>
     {#if spellChoiceRefById(build, def.id)}
       {@const entry = spellChoiceRefById(build, def.id)}
-      <div class="sub-grid">
+      <div class="cell-row">
         {#if isAutoAttack(def.id)}
-          <span class="cell-spacer" aria-hidden="true"></span>
+          <span class="half-width-label" aria-hidden="true"></span>
         {:else}
           <input
             type="number"
             step="any"
+            autocomplete="off"
             class="input-{b}"
             value={entry?.ratio ?? 1}
             oninput={(e) => setRatio(b, def.id, Number(e.currentTarget.value))} />
@@ -366,144 +376,93 @@
         <input
           type="number"
           step="any"
+          autocomplete="off"
           class="input-{b}"
           value={entry?.targets ?? 1}
           oninput={(e) => setTargets(b, def.id, Number(e.currentTarget.value))} />
         <RemoveButton onclick={() => removeId(b, def.id)} />
       </div>
     {:else if vocationCanCast(def.scope, build.stats.vocation)}
-      <div class="add-placeholder">
+      <div class="slot add-placeholder">
         <button type="button" class="add-btn input-{b}" onclick={() => addId(b, def.id)}>+</button>
       </div>
     {/if}
   </td>
 {/snippet}
 
-<tr class="section-header">
-  <td>
-    <h4>
-      <button class="section-toggle" onclick={() => (collapsed = !collapsed)}>
-        {collapsed ? "▶" : "▼"} Rotation
-      </button>
-    </h4>
-  </td>
-  <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-</tr>
-{#if pasteTarget && !collapsed}
-  <ClipboardPasteRow sectionTag={SECTION_TAG.rotation} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-{/if}
-
-{#if !collapsed}
-  <tr class="data-row">
-    <td>
-      <FuzzySelect selectType="spells" all={selectableSpells} selectedIds={rotationOrder} onAdd={addSpellToRotation} />
-    </td>
-    {@render labels()}
-    {#if showSecondBuild}
-      {@render labels()}
-    {/if}
+<BuildTable title="Rotation" tableClass="variable-width-table rotation-table" {showSecondBuild} bind:collapsed>
+  <tr class="section-header">
+    <td> </td>
+    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
   </tr>
+  {#if pasteTarget && !collapsed}
+    <ClipboardPasteRow sectionTag={SECTION_TAG.rotation} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
+  {/if}
 
-  {#each rotationOrder as key (key)}
-    {@const def = spellRegistry.get(key)}
-    {#if def && groupScopes.has(def.scope)}
-      {@const scope = def.scope}
-      <tr class="data-row group-start" class:diff={rotationKeyDiffers(key)}>
-        <td class="item-name group-title">{displayNameFromScope(scope)}</td>
-        {@render groupCell("a", scope)}
-        {#if showSecondBuild}
-          {@render groupCell("b", scope)}
-        {/if}
-      </tr>
-    {:else if def}
-      <tr class="data-row group-start" class:diff={rotationKeyDiffers(key)}>
-        <td class="item-name">{def.displayName}</td>
-        {@render singleCell("a", def)}
-        {#if showSecondBuild}
-          {@render singleCell("b", def)}
-        {/if}
-      </tr>
-    {/if}
-  {/each}
-{/if}
+  {#if !collapsed}
+    <tr>
+      <td>
+        <FuzzySelect
+          selectType="spells"
+          all={selectableSpells}
+          selectedIds={rotationOrder}
+          onAdd={addSpellToRotation} />
+      </td>
+      {@render labels()}
+      {#if showSecondBuild}
+        {@render labels()}
+      {/if}
+    </tr>
+
+    {#each rotationOrder as key (key)}
+      {@const def = spellRegistry.get(key)}
+      {#if def && groupScopes.has(def.scope)}
+        {@const scope = def.scope}
+        <tr class="group-start" class:diff={rotationKeyDiffers(key)}>
+          <td class="item-name group-title">{displayNameFromScope(scope)}</td>
+          {@render groupCell("a", scope)}
+          {#if showSecondBuild}
+            {@render groupCell("b", scope)}
+          {/if}
+        </tr>
+      {:else if def}
+        <tr class="group-start" class:diff={rotationKeyDiffers(key)}>
+          <td class="item-name">{def.displayName}</td>
+          {@render singleCell("a", def)}
+          {#if showSecondBuild}
+            {@render singleCell("b", def)}
+          {/if}
+        </tr>
+      {/if}
+    {/each}
+  {/if}
+</BuildTable>
 
 <style>
-  .sub-header {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    padding-bottom: 0;
-    vertical-align: bottom;
+  .group-title {
+    vertical-align: top;
   }
 
-  /* Single-spell rows and the column-header labels share one 3-column grid
-     (ratio | targets | remove) so they line up under the headers. */
-  .sub-grid,
-  .rotation-labels {
-    display: grid;
-    grid-template-columns: 1fr 1fr var(--remove-btn-width);
-    column-gap: 0.25rem;
-    align-items: center;
-  }
-
-  .rotation-labels span {
-    text-align: center;
-  }
-
-  /* Grouped spells stack vertically: a stage-select header, a dedicated ratio row
-     (so the ratio reads as applying to the whole spell), then one targets row per
-     bundled spell with its label sitting just left of the input. Each line reuses the
-     same ratio | targets | remove columns as the headers. */
   .group-cell {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
   }
 
-  .group-cell > div {
-    display: grid;
-    grid-template-columns: 1fr 1fr var(--remove-btn-width);
-    column-gap: 0.25rem;
-    align-items: center;
-  }
-
-  /* The stage <select> spans the ratio + targets columns; the × lands in the remove column. */
-  .group-head > .stage-select,
-  .group-head > .stage-static {
-    grid-column: 1 / 3;
-    width: 100%;
-  }
-
   .stage-select {
     text-align: center;
-    text-align-last: center;
   }
 
-  .stage-static {
-    padding: 0.2rem 0.4rem;
+  input {
+    flex: none;
+    width: var(--build-input-half-width);
   }
 
-  .ratio-line > input {
-    grid-column: 1;
-  }
-
-  .targets-line > .row-label {
-    grid-column: 1;
+  .targets-row-label {
+    flex: none;
+    width: var(--build-input-half-width);
     text-align: right;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
-  }
-
-  .targets-line > input {
-    grid-column: 2;
-  }
-
-  /* Keep a group's title aligned with the top (stage-select) line of its cell. */
-  .group-title {
-    vertical-align: top;
-  }
-
-  /* Horizontal divider between rotation entries. */
-  .group-start td {
-    border-top: 1px solid var(--sub-border-color);
   }
 </style>

@@ -1,47 +1,34 @@
 .build-table {
-  font-size: 0.9rem;
+  --build-table-font-size: 0.9rem;
+  --build-table-border-width: 1px;
   --remove-btn-width: 1.5rem;
+  --build-element-gap: 0.25rem;
+  --label-col-width: 215px;
+  --build-col-width: 170px;
+  --build-input-half-width: 60px;
+  --build-input-full-width: calc(2 * var(--build-input-half-width) + var(--build-element-gap));
+  --tier-select-width: 2rem;
 }
 
-.build-table select,
-.build-table .tiered-select-warn {
-  box-sizing: border-box;
-  min-width: 0;
-  padding: 0.2rem 0.4rem;
-  font: inherit;
-  border: 1px solid var(--input-border);
-  border-radius: 0.25rem;
-  background-color: var(--input-bg);
-  color: inherit;
+/* ----- generic table ----- */
+
+.build-table {
+  font-size: var(--build-table-font-size);
+  border-collapse: collapse;
+  border: var(--build-table-border-width) solid var(--border-color);
 }
 
-.build-table select {
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-}
-
-.build-table select:-ms-expand {
-  display: none;
-}
-
-.build-table select:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.build-table td {
-  padding: 0.35rem 0.4rem;
-  border-left: 1px solid var(--border-color);
-  border-right: 1px solid var(--border-color);
+.build-table thead th {
+  text-align: left;
+  padding: var(--header-cell-padding);
   vertical-align: middle;
 }
 
-.build-table .section-header td {
-  border-top: 1px solid var(--border-color);
-  padding-top: 0.6rem;
-  padding-bottom: 0.4rem;
+.build-table td {
+  padding: 0.35rem;
+  border-left: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  vertical-align: middle;
 }
 
 .build-table tbody tr:last-child td {
@@ -52,13 +39,56 @@
   background-color: var(--table-body-diff-bg);
 }
 
-.build-table h4 {
-  margin: 0;
+.fixed-width-table {
+  table-layout: fixed;
+  width: max-content;
 }
 
-.build-table .item-name {
-  font-size: 0.9rem;
+.variable-width-table {
+  width: max-content;
 }
+
+.fixed-width-table col.col-labels,
+.variable-width-table col.col-labels {
+  width: var(--label-col-width);
+}
+
+.fixed-width-table col.col-build {
+  width: var(--build-col-width);
+}
+
+.group-start td {
+  border-top: 1px solid var(--sub-border-color);
+}
+
+td.sub-header {
+  vertical-align: bottom;
+}
+
+.sub-header div {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.build-table .half-width-label {
+  display: inline-block;
+  width: var(--build-input-half-width);
+  text-align: center;
+}
+
+.build-table .full-width-label {
+  display: inline-block;
+  width: var(--build-input-full-width);
+  text-align: center;
+}
+
+.build-table .remove-width-label {
+  display: inline-block;
+  width: var(--remove-btn-width);
+  text-align: center;
+}
+
+/* ----- inputs ----- */
 
 .build-table input {
   width: 100%;
@@ -73,67 +103,20 @@
   background: var(--input-bg);
   color: inherit;
   text-align: right;
-  -moz-appearance: textfield;
-  appearance: textfield;
 }
 
-.build-table input[type="number"]::-webkit-outer-spin-button,
-.build-table input[type="number"]::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* Input with remove button */
-.build-table .input-with-remove {
+.cell-row {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--build-element-gap);
 }
 
-.build-table .input-with-remove input[type="number"] {
+.slot input[type="number"] {
   flex: 1 1 0;
   min-width: 0;
   width: auto;
   position: relative;
   z-index: 1;
-}
-
-.build-table .perk-toggle {
-  flex: 0 0 auto;
-  width: 3rem;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 0.25rem 0.4rem;
-  font: inherit;
-  border: 1px solid var(--input-border);
-  border-radius: 0.25rem;
-  background: var(--input-bg);
-  color: inherit;
-  text-align: center;
-  cursor: default;
-}
-
-.build-table input.perk-toggle {
-  pointer-events: none;
-}
-
-.build-table .perk-toggle img {
-  vertical-align: middle;
-}
-
-.build-table .perk-toggle .perk-check {
-  filter: var(--icon-filter);
-}
-
-.build-table .perk-toggle .field-tip {
-  display: block;
-}
-
-.build-table .perk-toggle .tip-trigger {
-  width: 100%;
-  text-align: center;
-  text-decoration: none;
-  color: var(--negative-color);
 }
 
 .build-table .input-a,
@@ -156,13 +139,78 @@
   box-shadow: var(--build-b-focus-ring);
 }
 
-.build-table .add-placeholder {
+/* ----- selects ----- */
+
+.build-table select {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0.2rem 0.4rem;
+  font: inherit;
+  border: 1px solid var(--input-border);
+  border-radius: 0.25rem;
+  background-color: var(--input-bg);
+  color: inherit;
+  width: 100%;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.build-table select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ----- error tip ----- */
+
+.error-tip {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0.2rem 0.4rem;
+  font: inherit;
+  border: 1px solid var(--input-border);
+  border-radius: 0.25rem;
+  background-color: var(--input-bg);
+  color: inherit;
+}
+
+.error-tip img {
+  vertical-align: middle;
+}
+
+.error-tip .perk-check {
+  filter: var(--icon-filter);
+}
+
+.error-tip .field-tip {
+  display: block;
+}
+
+.error-tip .tip-trigger {
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  color: var(--negative-color);
+}
+
+/* ----- section header ----- */
+
+.section-header td {
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.6rem;
+  padding-bottom: 0.4rem;
+}
+
+/* ----- add button ----- */
+
+.add-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.build-table .add-btn {
+.add-btn {
   padding: 0.25rem 0.75rem;
   font-size: 1rem;
   line-height: 1;
@@ -174,28 +222,34 @@
   opacity: 0.7;
 }
 
-.build-table .add-btn:hover {
+.variable-width-table .add-btn {
+  width: var(--build-input-full-width);
+}
+
+.add-btn:hover {
   opacity: 1;
   background: var(--btn-hover-bg);
 }
 
-.build-table .add-btn.input-a {
+.add-btn.input-a {
   border-color: var(--build-a-border);
 }
 
-.build-table .add-btn.input-a:hover {
+.add-btn.input-a:hover {
   background: var(--add-btn-hover-a);
 }
 
-.build-table .add-btn.input-b {
+.add-btn.input-b {
   border-color: var(--build-b-border);
 }
 
-.build-table .add-btn.input-b:hover {
+.add-btn.input-b:hover {
   background: var(--add-btn-hover-b);
 }
 
-.build-table .copy-btn {
+/* ----- copy paste buttons ----- */
+
+.copy-btn {
   padding: 0.1rem 0.4rem;
   font-size: 0.7rem;
   line-height: 1.2;
@@ -207,79 +261,81 @@
   opacity: 0.5;
 }
 
-.build-table .copy-btn:hover,
-.build-table .copy-btn.active {
+.copy-btn:hover,
+.copy-btn.active {
   opacity: 1;
   background: var(--input-bg);
 }
 
-.build-table .section-toggle {
+/* ----- section toggle ----- */
+
+.section-toggle {
   background: none;
   border: none;
   color: inherit;
   cursor: pointer;
   font: inherit;
   font-weight: 600;
-  padding: 0;
+  padding: 0rem;
   text-align: left;
 }
 
-.build-table .section-toggle:hover {
+.section-toggle:hover {
   color: var(--section-toggle-hover);
 }
 
-.build-table td .fuzzy-select {
-  width: 100%;
+.build-table th.toggle-cell {
+  position: relative;
 }
 
-.build-table select {
-  width: 100%;
+.build-table th.toggle-cell .section-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
-.build-table .tiered-select-cell {
+.toggle-icon {
+  display: inline-block;
+  width: 1em;
+}
+
+/* ----- tiered select ----- */
+
+.tiered-select-cell {
   display: flex;
 }
 
-.build-table .tiered-select-cell .tiered-select-type,
-.build-table .tiered-select-cell .tiered-select-type-wrap {
-  flex: 6 1 0;
-}
-
-.build-table .tiered-select-type-wrap {
-  display: flex;
-}
-
-.build-table .tiered-select-type-wrap .tiered-select-type {
-  flex: 1 1 0;
-}
-
-.build-table .tiered-select-tier {
-  text-align: center;
-  flex: 1 1 0;
-}
-
-.build-table .tiered-select-type-wrap.has-warn {
+.tiered-select-type {
+  flex: 1;
   min-width: 0;
 }
 
-.build-table .tiered-select-type-wrap.has-warn .tiered-select-type {
-  min-width: 0;
+.tiered-select-type select {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.build-table .tiered-select-cell .tiered-select-warn {
-  flex: 0 0 auto;
+.tiered-select-tier {
+  flex: none;
+  width: var(--tier-select-width);
 }
 
-.build-table .tiered-select-warn .field-tip {
-  display: block;
-}
-
-.build-table .tiered-select-warn .tip-trigger {
-  width: 100%;
+.tiered-select-tier select {
   text-align: center;
-  text-decoration: none;
-  color: var(--negative-color);
+}
+
+/* ----- slot ----- */
+
+.variable-width-table .slot {
+  flex: none;
+  display: flex;
+  gap: var(--build-element-gap);
+  width: var(--build-input-full-width);
+}
+
+.variable-width-table .slot .field-tip,
+.variable-width-table .slot select {
+  width: 100%;
+  min-width: 0;
 }

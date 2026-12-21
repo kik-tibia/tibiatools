@@ -27,54 +27,38 @@
   });
 </script>
 
-<tr class="data-row">
+<tr>
   <td></td>
   {#if pasteTarget === "a"}
     <td>
-      <input
-        bind:this={inputEl}
-        type="text"
-        class="paste-input input-a"
-        placeholder="Paste here…"
-        oninput={handleInput} />
+      <div class="slot">
+        <input
+          bind:this={inputEl}
+          type="text"
+          class="paste-input input-a"
+          placeholder="Paste here…"
+          oninput={handleInput} />
+      </div>
     </td>
     {#if showSecondBuild}<td></td>{/if}
   {:else}
     <td></td>
     <td>
-      <input
-        bind:this={inputEl}
-        type="text"
-        class="paste-input input-b"
-        placeholder="Paste here…"
-        oninput={handleInput} />
+      <div class="slot">
+        <input
+          bind:this={inputEl}
+          type="text"
+          class="paste-input input-b"
+          placeholder="Paste here…"
+          oninput={handleInput} />
+      </div>
     </td>
   {/if}
 </tr>
 
 <style>
   .paste-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 0.25rem 0.4rem;
-    font: inherit;
     font-size: 0.8rem;
     border: 1px dashed var(--input-border);
-    border-radius: 0.25rem;
-    background: var(--input-bg);
-    color: inherit;
-  }
-
-  .paste-input.input-a {
-    border-color: var(--build-a-border);
-  }
-
-  .paste-input.input-b {
-    border-color: var(--build-b-border);
-  }
-
-  .paste-input:focus {
-    outline: none;
-    box-shadow: var(--focus-ring);
   }
 </style>

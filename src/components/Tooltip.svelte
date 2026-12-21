@@ -33,7 +33,6 @@
     display: inline-block;
   }
 
-  /* When wrapping interactive content (e.g. a select), let it fill the cell */
   .field-tip.wrapping,
   .tip-wrap {
     display: block;

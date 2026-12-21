@@ -21,7 +21,7 @@
       "options": {
         "parser": "svelte",
         "bracketSameLine": true,
-        "htmlWhitespaceSensitivity": "ignore"
+        "htmlWhitespaceSensitivity": "strict"
       }
     },
     {
