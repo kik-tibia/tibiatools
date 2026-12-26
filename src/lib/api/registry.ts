@@ -46,7 +46,7 @@ const flatBonusTypes = new Set<PerkBonusType>([
 
 export function perkValueType(perk: Perk): PerkValueType {
   if (perk.bonusType === "focus-mastery") return "spellId";
-  if (perk.bonusType === "runic-mastery") return "ignored";
+  if (perk.binary) return "ignored";
   if (perk.revelation) return "stage";
   if (flatBonusTypes.has(perk.bonusType)) return "flat";
   return "percent";

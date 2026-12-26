@@ -517,6 +517,55 @@ describe("master of flames", () => {
   });
 });
 
+describe("expose weakness", () => {
+  const targets = resolveCreatures([{ id: 813, ratio: 1 }]);
+  const stanceId = 8;
+  const perk = { id: 290, value: 0 };
+  const effectiveAvg = (
+    vocation: BuildStats["vocation"],
+    weaponId: number,
+    spellId: number,
+    stanceIds: number[],
+    perkRefs: Parameters<typeof resolvePerks>[0],
+  ) => {
+    const stats: BuildStats = {
+      ...base.stats,
+      vocation,
+      level: 1000,
+      bonus: 20,
+      skill: 10,
+      magicLevel: 150,
+      critChance: 0,
+      critDamage: 0,
+    };
+    const rotation = resolveSpells([{ id: spellId, targets: 1, ratio: 1 }]);
+    const results = computeResults(
+      stats,
+      resolveStances(stanceIds),
+      resolveWeapon({ id: weaponId }),
+      resolvePerks(perkRefs),
+      rotation,
+      targets,
+    );
+    return results.find((r) => r.id === spellId)!.effective.avg;
+  };
+  const hellsCore = (stanceIds: number[], perkRefs: Parameters<typeof resolvePerks>[0]) =>
+    effectiveAvg("sorcerer", 801, 23, stanceIds, perkRefs);
+  const forkedGlacier = (perkRefs: Parameters<typeof resolvePerks>[0]) => effectiveAvg("druid", 800, 86, [], perkRefs);
+
+  it("gives the same bonus from the stance, the perk, or both together", () => {
+    // Bloodjaw is neutral to fire, so the 8% pierce is halved to 4%
+    const expected = hellsCore([], []) * 1.04;
+    expect(hellsCore([stanceId], [])).toBeCloseTo(expected, d);
+    expect(hellsCore([], [perk])).toBeCloseTo(expected, d);
+    expect(hellsCore([stanceId], [perk])).toBeCloseTo(expected, d);
+  });
+
+  it("applies to other vocations through the perk", () => {
+    expect(forkedGlacier([perk])).toBeGreaterThan(forkedGlacier([]));
+  });
+});
+
 describe("applies perks in the correct order", () => {
   const stats: BuildStats = {
     ...base.stats,

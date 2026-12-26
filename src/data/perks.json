@@ -123,7 +123,8 @@
       "rune"
     ],
     "priority": 1,
-    "bonusType": "runic-mastery"
+    "bonusType": "runic-mastery",
+    "binary": true
   },
   {
     "id": 8,
@@ -2794,5 +2795,15 @@
     ],
     "priority": 1,
     "bonusType": "def-mod"
+  },
+  {
+    "id": 290,
+    "name": "Expose Weakness",
+    "scopes": [
+      "character"
+    ],
+    "priority": 1,
+    "bonusType": "expose-weakness",
+    "binary": true
   }
 ]

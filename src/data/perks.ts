@@ -49,7 +49,8 @@ export type PerkBonusType =
   | "focus-mastery"
   | `homing-missile-${Element}`
   | "hit-chance"
-  | "def-mod";
+  | "def-mod"
+  | "expose-weakness";
 
 export type Perk = {
   id: number;
@@ -64,6 +65,7 @@ export type Perk = {
   revelation: boolean;
   bonusType: PerkBonusType;
   visible: boolean;
+  binary: boolean;
 };
 
 export const allPerks: Perk[] = (perksRaw as unknown[] as Perk[]).map((p) => ({
@@ -71,4 +73,5 @@ export const allPerks: Perk[] = (perksRaw as unknown[] as Perk[]).map((p) => ({
   spell: p.spell ?? false,
   revelation: p.revelation ?? false,
   visible: p.visible ?? true,
+  binary: p.binary ?? false,
 }));

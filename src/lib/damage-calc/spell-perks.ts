@@ -1,5 +1,5 @@
 import { allPerks, type Perk } from "@data/perks.ts";
-import { allElements, allSpells, type Spell } from "@data/spells";
+import { allSpells, type Spell } from "@data/spells";
 import type { Stance } from "@data/stances.ts";
 import { type SkillType } from "@data/weapons";
 import type { Vocation } from "./build-state";
@@ -17,8 +17,11 @@ export function stancePerks(stances: Stance[], currentPerks: PerkChoice[]): Perk
     }
   }
 
-  if (stances.some((s) => s.effect == "expose-weakness")) {
-    allElements.forEach((element) => pushPerk(8, (p) => p.bonusType == `${element}-pierce-regular`));
+  if (
+    stances.some((s) => s.effect == "expose-weakness") &&
+    !currentPerks.find((p) => p.perk.bonusType == "expose-weakness")
+  ) {
+    pushPerk(0, (p) => p.bonusType == "expose-weakness");
   }
 
   const lodPerkStage = currentPerks.find((p) => p.perk.bonusType == "lord-of-destruction")?.value ?? 0;

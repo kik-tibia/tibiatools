@@ -108,6 +108,11 @@ export function deriveCharacterState(
   const skillType = weaponChoice.weapon.skill;
 
   characterPerks.forEach((p) => {
+    if (p.perk.bonusType == "expose-weakness") {
+      allElements.forEach((element) => {
+        characterState.pierceRegular[element] += 0.08;
+      });
+    }
     const pierce = pierceBonuses.get(p.perk.bonusType);
     if (pierce) {
       characterState[pierce.kind][pierce.element] += p.value / 100;

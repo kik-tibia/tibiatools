@@ -157,8 +157,8 @@
   setPerkValue: (id: number, value: number) => void,
   removePerk: (id: number) => void,
 )}
-  {@const binary = perkRegistry.get(perkId)?.bonusType === "runic-mastery"}
-  {@const revelation = perkRegistry.get(perkId)?.revelation ?? false}
+  {@const perk = perkRegistry.get(perkId)}
+  {@const revelation = perk?.revelation ?? false}
   <td>
     {#if build.perks.some((p) => p.id === perkId)}
       <div class="cell-row">
@@ -172,7 +172,7 @@
                 <option value={tier.value}>{tier.label}</option>
               {/each}
             </select>
-          {:else if perkRegistry.get(perkId)?.bonusType === "focus-mastery"}
+          {:else if perk?.bonusType === "focus-mastery"}
             {@const options = focusMasteryOptions(build)}
 
             <Tooltip tip="Choose the spell that you cast after UE<br/> that receives the bonus damage." wrap>
@@ -186,15 +186,15 @@
                 {/each}
               </select>
             </Tooltip>
-          {:else if binary && !build.stats.baseMagicLevel}
+          {:else if perk?.bonusType === "runic-mastery" && !build.stats.baseMagicLevel}
             <span class="error-tip input-{buildId}">
               <Tooltip tip="Requires setting Base Magic Level<br/>in Advanced Stats">Error</Tooltip>
             </span>
-          {:else if binary}
+          {:else if perk?.binary}
             <span class="error-tip input-{buildId}">
               <img class="perk-check" src="/check.svg" alt="" width="12" height="12" />
             </span>
-          {:else if (perkRegistry.get(perkId)?.bonusType === "alpha-strike" || perkRegistry.get(perkId)?.bonusType === "omega-strike") && (build.rotation.length == 0 || build.targets.length == 0)}
+          {:else if (perk?.bonusType === "alpha-strike" || perk?.bonusType === "omega-strike") && (build.rotation.length == 0 || build.targets.length == 0)}
             <span class="error-tip input-{buildId}">
               <Tooltip tip="For more accurate results,<br/>set Rotation and Targets">Error</Tooltip>
             </span>
