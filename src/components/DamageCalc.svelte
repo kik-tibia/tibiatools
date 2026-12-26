@@ -215,7 +215,7 @@
     <div class="build-toolbar-row">
       <span>
         Please read the <a href="/tools/calculator/guide">guide</a>. Last updated
-        <b>2026-12-21</b> (<a href="/tools/calculator/changelog">changelog</a>).
+        <b>2026-12-26</b> (<a href="/tools/calculator/changelog">changelog</a>).
       </span>
     </div>
   </div>
