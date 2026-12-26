@@ -9,6 +9,7 @@
     ],
     "compilerOptions": {
         "baseUrl": ".",
+        "types": ["node"],
         "paths": {
             "@components/*": [
                 "src/components/*"
