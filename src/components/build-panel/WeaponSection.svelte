@@ -215,7 +215,7 @@
         <td>
           {#if weaponA?.ammo}
             {#if buildA.weapon.ammoId}
-              {@const selectedAmmo = ammoRegistry.get(buildA.weapon.ammoId)}
+              {const selectedAmmo = $derived(ammoRegistry.get(buildA.weapon.ammoId))}
               {#if selectedAmmo}
                 <div class="selected-item">
                   <span class="selected-name selected-name-a">{selectedAmmo.name}</span>
@@ -229,7 +229,7 @@
           <td>
             {#if weaponB?.ammo}
               {#if buildB.weapon.ammoId}
-                {@const selectedAmmo = ammoRegistry.get(buildB.weapon.ammoId)}
+                {const selectedAmmo = $derived(ammoRegistry.get(buildB.weapon.ammoId))}
                 {#if selectedAmmo}
                   <div class="selected-item">
                     <span class="selected-name selected-name-b">{selectedAmmo.name}</span>
@@ -263,7 +263,7 @@
         <td></td>
         <td>
           {#if canShieldA && buildA.weapon.shieldId}
-            {@const selectedShield = shieldRegistry.get(buildA.weapon.shieldId)}
+            {const selectedShield = $derived(shieldRegistry.get(buildA.weapon.shieldId))}
             {#if selectedShield}
               <div class="selected-item">
                 <span class="selected-name selected-name-a">{selectedShield.name}</span>
@@ -275,7 +275,7 @@
         {#if showSecondBuild}
           <td>
             {#if canShieldB && buildB.weapon.shieldId}
-              {@const selectedShield = shieldRegistry.get(buildB.weapon.shieldId)}
+              {const selectedShield = $derived(shieldRegistry.get(buildB.weapon.shieldId))}
               {#if selectedShield}
                 <div class="selected-item">
                   <span class="selected-name selected-name-b">{selectedShield.name}</span>

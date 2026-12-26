@@ -281,12 +281,12 @@
 {/snippet}
 
 {#snippet groupCell(b: string, scope: string)}
-  {@const build = buildOf(b)}
+  {const build = $derived(buildOf(b))}
   <td>
     {#if rotationHasGroupSpell(build, scope)}
-      {@const stageSpell = currentStageSpellFromScope(build, scope)}
-      {@const owner = scopeRatioOwner(build, scope)}
-      {@const stages = stagesOf(scope)}
+      {const stageSpell = $derived(currentStageSpellFromScope(build, scope))}
+      {const owner = $derived(scopeRatioOwner(build, scope))}
+      {const stages = $derived(stagesOf(scope))}
       <div class="group-cell">
         <div class="cell-row">
           {#if stageSpell}
@@ -313,7 +313,7 @@
               oninput={(e) => setRatio(b, owner.id, Number(e.currentTarget.value))} />
           {/if}
           {#each stageSpell.spells as sid, k (k)}
-            {@const entry = spellChoiceRefById(build, sid)}
+            {const entry = $derived(spellChoiceRefById(build, sid))}
             <div class="cell-row">
               <span class="targets-row-label">{spellRegistry.get(sid)?.targetsLabel ?? ""}</span>
               <input
@@ -327,7 +327,7 @@
           {/each}
         {:else if stageSpell}
           <!-- Single spell (e.g. stage 0, or Divine Grenade): ratio + targets on one line, like a regular spell. -->
-          {@const entry = spellChoiceRefById(build, stageSpell.id)}
+          {const entry = $derived(spellChoiceRefById(build, stageSpell.id))}
           <div class="cell-row">
             <input
               type="number"
@@ -357,10 +357,10 @@
 {/snippet}
 
 {#snippet singleCell(b: string, def: Spell)}
-  {@const build = buildOf(b)}
+  {const build = $derived(buildOf(b))}
   <td>
     {#if spellChoiceRefById(build, def.id)}
-      {@const entry = spellChoiceRefById(build, def.id)}
+      {const entry = $derived(spellChoiceRefById(build, def.id))}
       <div class="cell-row">
         {#if isAutoAttack(def.id)}
           <span class="half-width-label" aria-hidden="true"></span>
@@ -415,9 +415,9 @@
     </tr>
 
     {#each rotationOrder as key (key)}
-      {@const def = spellRegistry.get(key)}
+      {const def = $derived(spellRegistry.get(key))}
       {#if def && groupScopes.has(def.scope)}
-        {@const scope = def.scope}
+        {const scope = $derived(def.scope)}
         <tr class="group-start" class:diff={rotationKeyDiffers(key)}>
           <td class="item-name group-title">{displayNameFromScope(scope)}</td>
           {@render groupCell("a", scope)}

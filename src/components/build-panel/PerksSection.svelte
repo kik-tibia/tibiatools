@@ -157,8 +157,8 @@
   setPerkValue: (id: number, value: number) => void,
   removePerk: (id: number) => void,
 )}
-  {@const perk = perkRegistry.get(perkId)}
-  {@const revelation = perk?.revelation ?? false}
+  {const perk = $derived(perkRegistry.get(perkId))}
+  {const revelation = $derived(perk?.revelation ?? false)}
   <td>
     {#if build.perks.some((p) => p.id === perkId)}
       <div class="cell-row">
@@ -173,7 +173,7 @@
               {/each}
             </select>
           {:else if perk?.bonusType === "focus-mastery"}
-            {@const options = focusMasteryOptions(build)}
+            {const options = $derived(focusMasteryOptions(build))}
 
             <Tooltip tip="Choose the spell that you cast after UE<br/> that receives the bonus damage." wrap>
               <select
@@ -246,7 +246,7 @@
     </tr>
 
     {#each perkOrder as id (id)}
-      {@const def = perkRegistry.get(id)}
+      {const def = $derived(perkRegistry.get(id))}
       {#if def}
         <tr class:diff={perkDiffers(id)}>
           {#if def.bonusType.includes("pierce")}

@@ -196,7 +196,7 @@
   group: StanceGroup | null,
   setStat: (key: keyof BuildStats, value: BuildStats[keyof BuildStats]) => void,
 )}
-  {@const tip = tipFor(build.stats.vocation, group)}
+  {const tip = $derived(tipFor(build.stats.vocation, group))}
   {#snippet stanceSelect()}
     <select
       class="input-{buildId}"

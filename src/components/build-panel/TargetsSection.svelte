@@ -178,16 +178,17 @@
   setCharm: (id: number, charmId: number | null, charmTier: number | null) => void,
   removeTarget: (id: number) => void,
 )}
-  {@const target = build.targets.find((t) => t.id === targetId)}
+  {const target = $derived(build.targets.find((t) => t.id === targetId))}
   <td>
     {#if target}
-      {@const selectedCharm = target.charmId != null ? charmRegistry.get(target.charmId) : undefined}
-      {@const missingStat =
+      {const selectedCharm = $derived(target.charmId != null ? charmRegistry.get(target.charmId) : undefined)}
+      {const missingStat = $derived(
         selectedCharm?.effect === "overpower" && !build.stats.hitPoints
           ? "Hit Points"
           : selectedCharm?.effect === "overflux" && !build.stats.manaPoints
             ? "Mana Points"
-            : null}
+            : null,
+      )}
       <div class="group-cell">
         <div class="cell-row">
           <div class="slot">
@@ -262,7 +263,7 @@
     </tr>
 
     {#each targetOrder as id (id)}
-      {@const def = creatureRegistry.get(id)}
+      {const def = $derived(creatureRegistry.get(id))}
       {#if def}
         <tr class="group-start" class:diff={targetDiffers(id)}>
           <td class="item-name">{def.name}</td>
