@@ -418,7 +418,7 @@
       {const def = $derived(spellRegistry.get(key))}
       {#if def && groupScopes.has(def.scope)}
         {const scope = $derived(def.scope)}
-        <tr class="group-start" class:diff={rotationKeyDiffers(key)}>
+        <tr class={["group-start", { diff: rotationKeyDiffers(key) }]}>
           <td class="item-name group-title">{displayNameFromScope(scope)}</td>
           {@render groupCell("a", scope)}
           {#if showSecondBuild}
@@ -426,7 +426,7 @@
           {/if}
         </tr>
       {:else if def}
-        <tr class="group-start" class:diff={rotationKeyDiffers(key)}>
+        <tr class={["group-start", { diff: rotationKeyDiffers(key) }]}>
           <td class="item-name">{def.displayName}</td>
           {@render singleCell("a", def)}
           {#if showSecondBuild}

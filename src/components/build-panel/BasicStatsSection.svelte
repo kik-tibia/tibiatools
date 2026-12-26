@@ -262,7 +262,7 @@
   {/if}
 
   {#if !collapsed}
-    <tr class:diff={statDiffers("vocation")}>
+    <tr class={{ diff: statDiffers("vocation") }}>
       <td>Vocation</td>
       {@render vocCell(buildA, "a", setVocationA)}
       {#if showSecondBuild}
@@ -271,7 +271,7 @@
     </tr>
 
     {#if stanceRowVisible(0)}
-      <tr class:diff={stanceDiffers(0)}>
+      <tr class={{ diff: stanceDiffers(0) }}>
         <td>Stance</td>
         {@render stanceCell(buildA, "a", 0, setStatA)}
         {#if showSecondBuild}
@@ -280,7 +280,7 @@
       </tr>
     {/if}
     {#if stanceRowVisible(1)}
-      <tr class:diff={stanceDiffers(1)}>
+      <tr class={{ diff: stanceDiffers(1) }}>
         <td></td>
         {@render stanceCell(buildA, "a", 1, setStatA)}
         {#if showSecondBuild}
@@ -290,7 +290,7 @@
     {/if}
 
     {#each statFields as field}
-      <tr class:diff={statDiffers(field.key)}>
+      <tr class={{ diff: statDiffers(field.key) }}>
         {#if field.tooltip}
           <td>
             <Tooltip label={field.label} tip={field.tooltip} />

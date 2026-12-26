@@ -77,9 +77,7 @@
 <div class="fuzzy-select">
   <div class="combo">
     <input
-      class="fuzzy-search"
-      class:input-a={build === "a"}
-      class:input-b={build === "b"}
+      class={["fuzzy-search", { "input-a": build === "a", "input-b": build === "b" }]}
       placeholder="Search {selectType}"
       bind:value={q}
       onfocus={handleFocus}
@@ -98,7 +96,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         {#each results as p, i}
           <li
-            class:selected={i === activeIndex}
+            class={{ selected: i === activeIndex }}
             onmousedown={(e) => {
               e.preventDefault();
               select(p);

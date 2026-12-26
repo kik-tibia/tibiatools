@@ -203,8 +203,7 @@
         <button type="button" onclick={copyLink}>{copied ? "Copied!" : "Share"}</button>
         <button
           type="button"
-          class="compare-btn"
-          class:active={showSecondBuild}
+          class={["compare-btn", { active: showSecondBuild }]}
           onclick={() => {
             showSecondBuild = !showSecondBuild;
             scheduleWrite();

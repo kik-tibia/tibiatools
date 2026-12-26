@@ -237,7 +237,7 @@
 
   {#if !collapsed}
     {#each statFields as field}
-      <tr class:diff={statDiffers(field.key)}>
+      <tr class={{ diff: statDiffers(field.key) }}>
         {#if field.tooltip}
           <td>
             <Tooltip label={field.label} tip={field.tooltip} />
@@ -252,7 +252,7 @@
       </tr>
     {/each}
 
-    <tr class:diff={imbuementDiffers()}>
+    <tr class={{ diff: imbuementDiffers() }}>
       <td>
         <Tooltip
           label="Elemental Attack Imbuement"

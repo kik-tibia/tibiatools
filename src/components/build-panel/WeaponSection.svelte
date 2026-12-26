@@ -168,7 +168,7 @@
         </td>
       {/if}
     </tr>
-    <tr class:diff={weaponDiffers}>
+    <tr class={{ diff: weaponDiffers }}>
       <td></td>
       <td>
         {#if weaponA}
@@ -210,7 +210,7 @@
           </td>
         {/if}
       </tr>
-      <tr class:diff={ammoDiffers}>
+      <tr class={{ diff: ammoDiffers }}>
         <td></td>
         <td>
           {#if weaponA?.ammo}
@@ -259,7 +259,7 @@
           </td>
         {/if}
       </tr>
-      <tr class:diff={shieldDiffers}>
+      <tr class={{ diff: shieldDiffers }}>
         <td></td>
         <td>
           {#if canShieldA && buildA.weapon.shieldId}

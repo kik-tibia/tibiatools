@@ -4,7 +4,7 @@
   let { build, children }: { build: "a" | "b"; children: Snippet } = $props();
 </script>
 
-<span class="build-badge" class:build-a={build === "a"} class:build-b={build === "b"}>
+<span class={["build-badge", { "build-a": build === "a", "build-b": build === "b" }]}>
   {@render children()}
 </span>
 

@@ -265,7 +265,7 @@
     {#each targetOrder as id (id)}
       {const def = $derived(creatureRegistry.get(id))}
       {#if def}
-        <tr class="group-start" class:diff={targetDiffers(id)}>
+        <tr class={["group-start", { diff: targetDiffers(id) }]}>
           <td class="item-name">{def.name}</td>
           {@render targetCell(buildA, "a", id, setTargetRatioA, setTargetCharmA, removeTargetA)}
           {#if showSecondBuild}

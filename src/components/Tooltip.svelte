@@ -16,7 +16,7 @@
   } = $props();
 </script>
 
-<span class="field-tip" class:wrapping={wrap}>
+<span class={["field-tip", { wrapping: wrap }]}>
   {#if wrap}
     <span class="tip-wrap">{@render children?.()}</span>
   {:else}
@@ -24,7 +24,7 @@
       {#if children}{@render children()}{:else}{label}{/if}
     </button>
   {/if}
-  <span role="tooltip" class="tip-content" class:tip-right={right}>{@html tip}</span>
+  <span role="tooltip" class={["tip-content", { "tip-right": right }]}>{@html tip}</span>
 </span>
 
 <style>

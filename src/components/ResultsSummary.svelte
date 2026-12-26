@@ -40,12 +40,12 @@
 </script>
 
 {#snippet values(aVal: number, aHigh: boolean, bVal: number, bHigh: boolean, withPct: boolean)}
-  <td class="num" class:highlight={showSecondBuild && aHigh}>
+  <td class={["num", { highlight: showSecondBuild && aHigh }]}>
     {#if showSecondBuild}
       <span class="build-tag">
         <BuildBadge build="a">Build A</BuildBadge>
         {#if withPct && showIncrease}
-          <span class="pct-diff" class:positive={pctIncreaseA > 0} class:negative={pctIncreaseA < 0}>
+          <span class={["pct-diff", { positive: pctIncreaseA > 0, negative: pctIncreaseA < 0 }]}>
             {pctIncreaseA > 0 ? "+" : ""}{pctIncreaseA.toFixed(2)}%
           </span>
         {/if}
@@ -54,11 +54,11 @@
     <span>{aVal.toFixed(1)}</span>
   </td>
   {#if showSecondBuild}
-    <td class="num" class:highlight={showSecondBuild && bHigh}>
+    <td class={["num", { highlight: showSecondBuild && bHigh }]}>
       <span class="build-tag">
         <BuildBadge build="b">Build B</BuildBadge>
         {#if withPct && showIncrease}
-          <span class="pct-diff" class:positive={pctIncreaseB > 0} class:negative={pctIncreaseB < 0}>
+          <span class={["pct-diff", { positive: pctIncreaseB > 0, negative: pctIncreaseB < 0 }]}>
             {pctIncreaseB > 0 ? "+" : ""}{pctIncreaseB.toFixed(2)}%
           </span>
         {/if}
@@ -84,7 +84,7 @@
           <div class="build-head">
             <BuildBadge build="a">Build A</BuildBadge>
             {#if showIncrease}
-              <span class="pct-diff" class:positive={pctIncreaseA > 0} class:negative={pctIncreaseA < 0}>
+              <span class={["pct-diff", { positive: pctIncreaseA > 0, negative: pctIncreaseA < 0 }]}>
                 {pctIncreaseA > 0 ? "+" : ""}{pctIncreaseA.toFixed(2)}%
               </span>
             {/if}
@@ -94,7 +94,7 @@
           <div class="build-head">
             <BuildBadge build="b">Build B</BuildBadge>
             {#if showIncrease}
-              <span class="pct-diff" class:positive={pctIncreaseB > 0} class:negative={pctIncreaseB < 0}>
+              <span class={["pct-diff", { positive: pctIncreaseB > 0, negative: pctIncreaseB < 0 }]}>
                 {pctIncreaseB > 0 ? "+" : ""}{pctIncreaseB.toFixed(2)}%
               </span>
             {/if}

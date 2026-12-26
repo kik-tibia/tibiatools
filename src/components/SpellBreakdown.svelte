@@ -67,7 +67,7 @@
   </thead>
   <tbody>
     {#each resultsOrdered as r}
-      <tr class:highlight={showHighlighting && isHigher(r.id)}>
+      <tr class={{ highlight: showHighlighting && isHigher(r.id) }}>
         <td class="spell">
           <div class="spell-name">
             {#if r.scope === "death-echo"}

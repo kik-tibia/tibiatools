@@ -248,7 +248,7 @@
     {#each perkOrder as id (id)}
       {const def = $derived(perkRegistry.get(id))}
       {#if def}
-        <tr class:diff={perkDiffers(id)}>
+        <tr class={{ diff: perkDiffers(id) }}>
           {#if def.bonusType.includes("pierce")}
             <td class="item-name">
               <Tooltip

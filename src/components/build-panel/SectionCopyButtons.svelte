@@ -47,8 +47,7 @@
         <img src={copiedA ? "/check.svg" : "/copy.svg"} alt="" width="14" height="14" />
       </button>
       <button
-        class="copy-btn icon-btn"
-        class:active={pasteTarget === "a"}
+        class={["copy-btn icon-btn", { active: pasteTarget === "a" }]}
         onclick={() => (pasteTarget = pasteTarget === "a" ? null : "a")}
         title="Paste from clipboard">
         <img src="/paste.svg" alt="" width="14" height="14" />
@@ -65,8 +64,7 @@
           <img src={copiedB ? "/check.svg" : "/copy.svg"} alt="" width="14" height="14" />
         </button>
         <button
-          class="copy-btn icon-btn"
-          class:active={pasteTarget === "b"}
+          class={["copy-btn icon-btn", { active: pasteTarget === "b" }]}
           onclick={() => (pasteTarget = pasteTarget === "b" ? null : "b")}
           title="Paste from clipboard">
           <img src="/paste.svg" alt="" width="14" height="14" />
