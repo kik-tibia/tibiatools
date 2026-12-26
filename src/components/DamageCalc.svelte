@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import BuildPanel from "@components/build-panel/BuildPanel.svelte";
   import BuildBadge from "@components/BuildBadge.svelte";
   import ResultsSummary from "@components/ResultsSummary.svelte";
@@ -27,10 +27,11 @@
 
   // Seed from the live URL, not just `initial`: replaceState keeps it current, so
   // in-progress edits survive HMR re-init. On a fresh load this equals `initial`.
-  const seed: CalculatorState =
+  const seed: CalculatorState = untrack(() =>
     typeof window !== "undefined"
       ? (unpackState(new URLSearchParams(window.location.search).get("s")) ?? initial)
-      : initial;
+      : initial,
+  );
 
   let A: Build = $state(seed.A);
   let B: Build = $state(seed.B);

@@ -8,23 +8,22 @@
         "dist"
     ],
     "compilerOptions": {
-        "baseUrl": ".",
         "types": ["node"],
         "paths": {
             "@components/*": [
-                "src/components/*"
+                "./src/components/*"
             ],
             "@data/*": [
-                "src/data/*"
+                "./src/data/*"
             ],
             "@layouts/*": [
-                "src/layouts/*"
+                "./src/layouts/*"
             ],
             "@lib/*": [
-                "src/lib/*"
+                "./src/lib/*"
             ],
             "@styles/*": [
-                "src/styles/*"
+                "./src/styles/*"
             ]
         }
     }
