@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import ClipboardPasteRow from "@components/build-panel/ClipboardPasteRow.svelte";
   import SectionCopyButtons from "@components/build-panel/SectionCopyButtons.svelte";
   import FuzzySelect from "@components/FuzzySelect.svelte";
@@ -57,6 +58,13 @@
     }),
   );
 
+  // Keep perkOrder in sync
+  $effect(() => {
+    const allIds = new Set([...buildA.perks, ...buildB.perks].map((p) => p.id));
+    const kept = untrack(() => perkOrder.filter((id) => allIds.has(id)));
+    perkOrder = [...new Set([...kept, ...allIds])];
+  });
+
   function perkDiffers(id: number): boolean {
     if (!showSecondBuild) return false;
     const a = buildA.perks.find((p) => p.id === id);
@@ -68,9 +76,6 @@
     buildA = { ...buildA, perks: [...buildA.perks, { id, value: 0 }] };
     if (showSecondBuild) {
       buildB = { ...buildB, perks: [...buildB.perks, { id, value: 0 }] };
-    }
-    if (!perkOrder.includes(id)) {
-      perkOrder = [...perkOrder, id];
     }
   }
 
@@ -92,43 +97,31 @@
   }
   function removePerkA(id: number) {
     buildA = { ...buildA, perks: buildA.perks.filter((a) => a.id !== id) };
-    if (!buildB.perks.some((p) => p.id === id)) {
-      perkOrder = perkOrder.filter((x) => x !== id);
-    }
   }
   function removePerkB(id: number) {
     buildB = { ...buildB, perks: buildB.perks.filter((a) => a.id !== id) };
-    if (!buildA.perks.some((p) => p.id === id)) {
-      perkOrder = perkOrder.filter((x) => x !== id);
-    }
   }
 
-  function syncOrder() {
-    const allIds = new Set([...buildA.perks.map((p) => p.id), ...buildB.perks.map((p) => p.id)]);
-    const kept = perkOrder.filter((id) => allIds.has(id));
-    const added = [...allIds].filter((id) => !kept.includes(id));
-    perkOrder = [...kept, ...added];
-  }
   function copyAtoB() {
     buildB = { ...buildB, perks: buildA.perks.map((p) => ({ ...p })) };
-    syncOrder();
   }
   function copyBtoA() {
     buildA = { ...buildA, perks: buildB.perks.map((p) => ({ ...p })) };
-    syncOrder();
   }
-
-  let pasteTarget: "a" | "b" | null = $state(null);
 
   function orderedPerks(build: Build) {
     return perkOrder.flatMap((id) => build.perks.filter((p) => p.id === id));
   }
+
   function onCopyA(): string {
     return packSection(SECTION_TAG.perks, compactPerks(orderedPerks(buildA)));
   }
   function onCopyB(): string {
     return packSection(SECTION_TAG.perks, compactPerks(orderedPerks(buildB)));
   }
+
+  let pasteTarget: "a" | "b" | null = $state(null);
+
   function handlePaste(data: unknown) {
     const pasted = expandPerks(data as any);
     if (pasteTarget === "a") {
@@ -136,7 +129,6 @@
     } else {
       buildB = { ...buildB, perks: pasted };
     }
-    syncOrder();
     pasteTarget = null;
   }
 </script>

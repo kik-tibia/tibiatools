@@ -142,14 +142,15 @@
     buildA = { ...buildA, stats: { ...buildA.stats, ...patch } };
   }
 
-  let pasteTarget: "a" | "b" | null = $state(null);
-
   function onCopyA(): string {
     return packSection(SECTION_TAG.basicStats, compactStats(buildA.stats));
   }
   function onCopyB(): string {
     return packSection(SECTION_TAG.basicStats, compactStats(buildB.stats));
   }
+
+  let pasteTarget: "a" | "b" | null = $state(null);
+
   function handlePaste(data: unknown) {
     const full = expandStats(data as any);
     const patch: Partial<BuildStats> = {};

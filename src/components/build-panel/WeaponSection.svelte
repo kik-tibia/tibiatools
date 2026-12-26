@@ -129,14 +129,15 @@
     buildA = { ...buildA, weapon: { ...buildB.weapon } };
   }
 
-  let pasteTarget: "a" | "b" | null = $state(null);
-
   function onCopyA(): string {
     return packSection(SECTION_TAG.weapon, compactWeapon(buildA.weapon));
   }
   function onCopyB(): string {
     return packSection(SECTION_TAG.weapon, compactWeapon(buildB.weapon));
   }
+
+  let pasteTarget: "a" | "b" | null = $state(null);
+
   function handlePaste(data: unknown) {
     const weapon = expandWeapon(data as any);
     if (pasteTarget === "a") {

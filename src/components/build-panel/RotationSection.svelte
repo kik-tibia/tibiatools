@@ -52,10 +52,6 @@
     displayNameByScope.get(scope) ?? spellRegistry.get(mainFromScope(scope))?.displayName ?? scope;
 
   const buildOf = (b: string) => (b === "a" ? buildA : buildB);
-  function setRotation(b: string, rotation: SpellChoiceRef[]) {
-    if (b === "a") buildA = { ...buildA, rotation };
-    else buildB = { ...buildB, rotation };
-  }
   const rotationHasGroupSpell = (build: Build, scope: string) =>
     build.rotation.some((r) => spellRegistry.get(r.id)?.scope === scope);
   const scopeRatioOwner = (build: Build, scope: string) =>
@@ -71,44 +67,6 @@
     return best;
   };
   const spellChoiceRefById = (build: Build, id: number) => build.rotation.find((r) => r.id === id);
-
-  function rotationKeyDiffers(key: number): boolean {
-    if (!showSecondBuild) return false;
-    const def = spellRegistry.get(key);
-    if (!def) return false;
-    const signature = (build: Build) =>
-      (groupScopes.has(def.scope)
-        ? build.rotation.filter((r) => spellRegistry.get(r.id)?.scope === def.scope)
-        : build.rotation.filter((r) => r.id === key)
-      )
-        .map((r) => `${r.id}:${r.ratio}:${r.targets}`)
-        .sort()
-        .join("|");
-    return signature(buildA) !== signature(buildB);
-  }
-
-  // Keep rotationOrder in sync. Group spells just use the main spell id.
-  $effect(() => {
-    const presentKeys: number[] = [];
-    const seen = new Set<number>();
-    for (const r of [...buildA.rotation, ...buildB.rotation]) {
-      const d = spellRegistry.get(r.id);
-      if (!d) continue;
-      const key = groupScopes.has(d.scope) ? mainFromScope(d.scope) : d.isExtra ? -1 : d.id;
-      if (key < 0 || seen.has(key)) continue;
-      seen.add(key);
-      presentKeys.push(key);
-    }
-    untrack(() => {
-      const wanted = new Set(presentKeys);
-      const kept = rotationOrder.filter((id) => wanted.has(id));
-      const added = presentKeys.filter((id) => !kept.includes(id));
-      let next = [...kept, ...added];
-      if (next.includes(AUTO_ATTACK_ID)) next = [AUTO_ATTACK_ID, ...next.filter((x) => x !== AUTO_ATTACK_ID)];
-      const changed = next.length !== rotationOrder.length || next.some((v, i) => v !== rotationOrder[i]);
-      if (changed) rotationOrder = next;
-    });
-  });
 
   let selectableSpells = $derived.by(() => {
     const entries: { id: number; name: string; scope: string }[] = [];
@@ -150,6 +108,41 @@
       return ai - bi;
     });
   });
+
+  // Keep rotationOrder in sync (with auto-attack first)
+  $effect(() => {
+    const allKeys = new Set([...buildA.rotation, ...buildB.rotation].flatMap(rowKeys));
+    const kept = untrack(() => rotationOrder.filter((id) => allKeys.has(id)));
+    const autoAttack = allKeys.has(AUTO_ATTACK_ID) ? [AUTO_ATTACK_ID] : [];
+    rotationOrder = [...new Set([...autoAttack, ...kept, ...allKeys])];
+  });
+
+  function rowKeys(r: SpellChoiceRef): number[] {
+    const d = spellRegistry.get(r.id);
+    if (!d) return [];
+    if (groupScopes.has(d.scope)) return [mainFromScope(d.scope)];
+    return d.isExtra ? [] : [d.id];
+  }
+
+  function setRotation(b: string, rotation: SpellChoiceRef[]) {
+    if (b === "a") buildA = { ...buildA, rotation };
+    else buildB = { ...buildB, rotation };
+  }
+
+  function rotationKeyDiffers(key: number): boolean {
+    if (!showSecondBuild) return false;
+    const def = spellRegistry.get(key);
+    if (!def) return false;
+    const signature = (build: Build) =>
+      (groupScopes.has(def.scope)
+        ? build.rotation.filter((r) => spellRegistry.get(r.id)?.scope === def.scope)
+        : build.rotation.filter((r) => r.id === key)
+      )
+        .map((r) => `${r.id}:${r.ratio}:${r.targets}`)
+        .sort()
+        .join("|");
+    return signature(buildA) !== signature(buildB);
+  }
 
   function spellEntries(mainId: number, vocation: string): SpellChoiceRef[] {
     return (spellRegistry.get(mainId)?.spells ?? [mainId])
@@ -238,8 +231,6 @@
     buildA = { ...buildA, rotation: buildB.rotation.map((r) => ({ ...r })) };
   }
 
-  let pasteTarget: "a" | "b" | null = $state(null);
-
   function orderedRotation(build: Build) {
     return rotationOrder.flatMap((key) => {
       const d = spellRegistry.get(key);
@@ -248,12 +239,16 @@
       return build.rotation.filter((r) => r.id === key);
     });
   }
+
   function onCopyA(): string {
     return packSection(SECTION_TAG.rotation, compactRotation(orderedRotation(buildA)));
   }
   function onCopyB(): string {
     return packSection(SECTION_TAG.rotation, compactRotation(orderedRotation(buildB)));
   }
+
+  let pasteTarget: "a" | "b" | null = $state(null);
+
   function handlePaste(data: unknown) {
     const pasted = expandRotation(data as any);
     if (pasteTarget === "a") buildA = { ...buildA, rotation: pasted };

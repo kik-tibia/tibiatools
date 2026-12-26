@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import ClipboardPasteRow from "@components/build-panel/ClipboardPasteRow.svelte";
   import SectionCopyButtons from "@components/build-panel/SectionCopyButtons.svelte";
   import FuzzySelect from "@components/FuzzySelect.svelte";
@@ -31,6 +32,13 @@
   const charmTiers: number[] = [1, 2, 3];
   const DEFAULT_CHARM_TIER = 2;
 
+  // Keep targetOrder in sync
+  $effect(() => {
+    const allIds = new Set([...buildA.targets, ...buildB.targets].map((t) => t.id));
+    const kept = untrack(() => targetOrder.filter((id) => allIds.has(id)));
+    targetOrder = [...new Set([...kept, ...allIds])];
+  });
+
   function targetDiffers(id: number): boolean {
     if (!showSecondBuild) return false;
     const signature = (t: CreatureChoiceRef | undefined) =>
@@ -42,9 +50,6 @@
     buildA = { ...buildA, targets: [...buildA.targets, { id, ratio: 1 }] };
     if (showSecondBuild) {
       buildB = { ...buildB, targets: [...buildB.targets, { id, ratio: 1 }] };
-    }
-    if (!targetOrder.includes(id)) {
-      targetOrder = [...targetOrder, id];
     }
   }
 
@@ -108,43 +113,31 @@
 
   function removeTargetA(id: number) {
     buildA = { ...buildA, targets: buildA.targets.filter((t) => t.id !== id) };
-    if (!buildB.targets.some((t) => t.id === id)) {
-      targetOrder = targetOrder.filter((x) => x !== id);
-    }
   }
   function removeTargetB(id: number) {
     buildB = { ...buildB, targets: buildB.targets.filter((t) => t.id !== id) };
-    if (!buildA.targets.some((t) => t.id === id)) {
-      targetOrder = targetOrder.filter((x) => x !== id);
-    }
   }
 
-  function syncOrder() {
-    const allIds = new Set([...buildA.targets.map((t) => t.id), ...buildB.targets.map((t) => t.id)]);
-    const kept = targetOrder.filter((id) => allIds.has(id));
-    const added = [...allIds].filter((id) => !kept.includes(id));
-    targetOrder = [...kept, ...added];
-  }
   function copyAtoB() {
     buildB = { ...buildB, targets: buildA.targets.map((t) => ({ ...t })) };
-    syncOrder();
   }
   function copyBtoA() {
     buildA = { ...buildA, targets: buildB.targets.map((t) => ({ ...t })) };
-    syncOrder();
   }
-
-  let pasteTarget: "a" | "b" | null = $state(null);
 
   function orderedTargets(build: Build) {
     return targetOrder.flatMap((id) => build.targets.filter((t) => t.id === id));
   }
+
   function onCopyA(): string {
     return packSection(SECTION_TAG.targets, compactTargets(orderedTargets(buildA)));
   }
   function onCopyB(): string {
     return packSection(SECTION_TAG.targets, compactTargets(orderedTargets(buildB)));
   }
+
+  let pasteTarget: "a" | "b" | null = $state(null);
+
   function handlePaste(data: unknown) {
     const pasted = expandTargets(data as any);
     if (pasteTarget === "a") {
@@ -152,7 +145,6 @@
     } else {
       buildB = { ...buildB, targets: pasted };
     }
-    syncOrder();
     pasteTarget = null;
   }
 </script>
