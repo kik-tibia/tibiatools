@@ -1,3 +1,5 @@
+@import "./breakpoints.css";
+
 .build-table {
   --build-table-font-size: 0.9rem;
   --build-table-border-width: 1px;
@@ -204,8 +206,9 @@ td.sub-header {
 
 .section-header td {
   border-top: 1px solid var(--border-color);
-  padding-top: 0.6rem;
+  padding-top: 0.4rem;
   padding-bottom: 0.4rem;
+  vertical-align: top;
 }
 
 /* ----- add button ----- */
@@ -340,4 +343,66 @@ td.sub-header {
 .variable-width-table .slot select {
   width: 100%;
   min-width: 0;
+}
+
+/* ----- build table responsive rules ----- */
+
+@media not (--narrow) {
+  .stacked-only {
+    display: none;
+  }
+}
+
+@media (--narrow) {
+  .stacked-build-table {
+    display: grid;
+    max-width: 100%;
+    border-left: none;
+  }
+
+  .stacked-build-table.fixed-width-table {
+    grid-template-columns: minmax(0, var(--label-col-width)) var(--build-col-width);
+  }
+
+  .stacked-build-table.variable-width-table {
+    grid-template-columns: minmax(0, var(--label-col-width)) max-content;
+  }
+
+  .stacked-build-table colgroup,
+  .stacked-build-table .unstacked-only {
+    display: none;
+  }
+
+  .stacked-build-table thead,
+  .stacked-build-table tbody,
+  .stacked-build-table tr {
+    display: contents;
+  }
+
+  .stacked-build-table th,
+  .stacked-build-table td {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .stacked-build-table .sub-header {
+    align-items: end;
+  }
+
+  .stacked-build-table .toggle-cell {
+    border-left: 1px solid var(--border-color);
+  }
+
+  .stacked-build-table td {
+    border-right: none;
+  }
+
+  .stacked-build-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .stacked-build-table .copy-row td {
+    border-top: none;
+  }
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ClipboardPasteRow from "@components/build-panel/ClipboardPasteRow.svelte";
-  import SectionCopyButtons from "@components/build-panel/SectionCopyButtons.svelte";
+  import LabelCell from "@components/build-panel/LabelCell.svelte";
+  import SectionCopyPasteButtons from "@components/build-panel/SectionCopyPasteButtons.svelte";
   import Tooltip from "@components/Tooltip.svelte";
   import { allSpells } from "@data/spells";
   import { allStances, type Stance, type StanceGroup } from "@data/stances";
@@ -178,6 +178,14 @@
   }
 </script>
 
+{#snippet statLabel(field: StatField)}
+  {#if field.tooltip}
+    <Tooltip label={field.label} tip={field.tooltip} />
+  {:else}
+    {field.label}
+  {/if}
+{/snippet}
+
 {#snippet vocCell(build: Build, buildId: string, setVocation: (voc: Vocation) => void)}
   <td>
     <select
@@ -214,7 +222,7 @@
     </select>
   {/snippet}
   {#if tip}
-    <Tooltip {tip} wrap>
+    <Tooltip {tip} wrap right>
       {@render stanceSelect()}
     </Tooltip>
   {:else}
@@ -254,53 +262,54 @@
 {/snippet}
 
 <BuildTable title="Build Stats" tableClass="fixed-width-table" {showSecondBuild} bind:collapsed>
-  <tr class="section-header">
-    <td> </td>
-    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-  </tr>
-  {#if pasteTarget && !collapsed}
-    <ClipboardPasteRow sectionTag={SECTION_TAG.basicStats} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-  {/if}
+  <SectionCopyPasteButtons
+    sectionTag={SECTION_TAG.basicStats}
+    {showSecondBuild}
+    {collapsed}
+    {copyAtoB}
+    {copyBtoA}
+    {onCopyA}
+    {onCopyB}
+    onPaste={handlePaste}
+    bind:pasteTarget />
 
   {#if !collapsed}
-    <tr class={{ diff: statDiffers("vocation") }}>
-      <td>Vocation</td>
+    <tr class={["group-start", { diff: statDiffers("vocation") }]}>
+      <LabelCell build="a" {showSecondBuild}>Vocation</LabelCell>
       {@render vocCell(buildA, "a", setVocationA)}
       {#if showSecondBuild}
+        <LabelCell build="b" {showSecondBuild}>Vocation</LabelCell>
         {@render vocCell(buildB, "b", setVocationB)}
       {/if}
     </tr>
 
     {#if stanceRowVisible(0)}
-      <tr class={{ diff: stanceDiffers(0) }}>
-        <td>Stance</td>
+      <tr class={["group-start", { diff: stanceDiffers(0) }]}>
+        <LabelCell build="a" {showSecondBuild}>Stance</LabelCell>
         {@render stanceCell(buildA, "a", 0, setStatA)}
         {#if showSecondBuild}
+          <LabelCell build="b" {showSecondBuild}>Stance</LabelCell>
           {@render stanceCell(buildB, "b", 0, setStatB)}
         {/if}
       </tr>
     {/if}
     {#if stanceRowVisible(1)}
-      <tr class={{ diff: stanceDiffers(1) }}>
-        <td></td>
+      <tr class={["group-start", { diff: stanceDiffers(1) }]}>
+        <LabelCell build="a" {showSecondBuild} />
         {@render stanceCell(buildA, "a", 1, setStatA)}
         {#if showSecondBuild}
+          <LabelCell build="b" {showSecondBuild} />
           {@render stanceCell(buildB, "b", 1, setStatB)}
         {/if}
       </tr>
     {/if}
 
     {#each statFields as field}
-      <tr class={{ diff: statDiffers(field.key) }}>
-        {#if field.tooltip}
-          <td>
-            <Tooltip label={field.label} tip={field.tooltip} />
-          </td>
-        {:else}
-          <td>{field.label}</td>
-        {/if}
+      <tr class={["group-start", { diff: statDiffers(field.key) }]}>
+        <LabelCell build="a" {showSecondBuild}>{@render statLabel(field)}</LabelCell>
         {@render inputCell(field.key, buildA, "a", setStatA)}
         {#if showSecondBuild}
+          <LabelCell build="b" {showSecondBuild}>{@render statLabel(field)}</LabelCell>
           {@render inputCell(field.key, buildB, "b", setStatB)}
         {/if}
       </tr>

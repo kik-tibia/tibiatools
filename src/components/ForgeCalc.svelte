@@ -194,6 +194,8 @@
 </section>
 
 <style>
+  @import "../styles/breakpoints.css";
+
   .inputs {
     max-width: 450px;
     border: 1px solid var(--border-color);
@@ -278,7 +280,7 @@
     text-align: center;
   }
 
-  @media (min-width: 750px) {
+  @media not (--narrow) {
     .stacked-table {
       table-layout: fixed;
     }
@@ -291,7 +293,7 @@
     }
   }
 
-  @media (max-width: 749px) {
+  @media (--narrow) {
     .stacked-table td.tier {
       grid-template-columns: 1fr;
     }

@@ -136,6 +136,8 @@
 </table>
 
 <style>
+  @import "../styles/breakpoints.css";
+
   .summary th {
     padding: var(--header-cell-padding);
   }
@@ -180,7 +182,7 @@
     color: var(--negative-color);
   }
 
-  @media (max-width: 749px) {
+  @media (--narrow) {
     .summary {
       width: 100%;
       max-width: calc(var(--label-col-width) + var(--build-col-width));

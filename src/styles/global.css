@@ -1,3 +1,5 @@
+@import "./breakpoints.css";
+
 /* ----- vars ----- */
 :root {
   --header-cell-padding: 0rem 0.4rem;
@@ -284,7 +286,7 @@ tbody td {
 
 /* ----- stacked-table responsive rules ----- */
 
-@media (max-width: 749px) {
+@media (--narrow) {
   .stacked-table thead {
     display: none;
   }

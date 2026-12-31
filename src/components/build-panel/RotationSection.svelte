@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import ClipboardPasteRow from "@components/build-panel/ClipboardPasteRow.svelte";
-  import SectionCopyButtons from "@components/build-panel/SectionCopyButtons.svelte";
+  import LabelCell from "@components/build-panel/LabelCell.svelte";
+  import SectionCopyPasteButtons from "@components/build-panel/SectionCopyPasteButtons.svelte";
   import FuzzySelect from "@components/FuzzySelect.svelte";
   import RemoveButton from "@components/RemoveButton.svelte";
   import { allSpells, AUTO_ATTACK_ID, beamScopes, spellOrdering, type Spell } from "@data/spells";
@@ -259,8 +259,8 @@
   const rotationColLabels = ["Ratio", "Targets"];
 </script>
 
-{#snippet labels()}
-  <td class="sub-header">
+{#snippet labels(build: string)}
+  <td class={["sub-header", { "unstacked-only": build === "b" }]}>
     <div class="cell-row">
       {#if rotationOrder.length > 0}
         {#each rotationColLabels as label (label)}
@@ -386,13 +386,16 @@
 {/snippet}
 
 <BuildTable title="Rotation" tableClass="variable-width-table rotation-table" {showSecondBuild} bind:collapsed>
-  <tr class="section-header">
-    <td> </td>
-    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-  </tr>
-  {#if pasteTarget && !collapsed}
-    <ClipboardPasteRow sectionTag={SECTION_TAG.rotation} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-  {/if}
+  <SectionCopyPasteButtons
+    sectionTag={SECTION_TAG.rotation}
+    {showSecondBuild}
+    {collapsed}
+    {copyAtoB}
+    {copyBtoA}
+    {onCopyA}
+    {onCopyB}
+    onPaste={handlePaste}
+    bind:pasteTarget />
 
   {#if !collapsed}
     <tr>
@@ -403,9 +406,9 @@
           selectedIds={rotationOrder}
           onAdd={addSpellToRotation} />
       </td>
-      {@render labels()}
+      {@render labels("a")}
       {#if showSecondBuild}
-        {@render labels()}
+        {@render labels("b")}
       {/if}
     </tr>
 
@@ -414,17 +417,19 @@
       {#if def && groupScopes.has(def.scope)}
         {const scope = $derived(def.scope)}
         <tr class={["group-start", { diff: rotationKeyDiffers(key) }]}>
-          <td class="item-name group-title">{displayNameFromScope(scope)}</td>
+          <LabelCell build="a" {showSecondBuild}>{displayNameFromScope(scope)}</LabelCell>
           {@render groupCell("a", scope)}
           {#if showSecondBuild}
+            <LabelCell build="b" {showSecondBuild}>{displayNameFromScope(scope)}</LabelCell>
             {@render groupCell("b", scope)}
           {/if}
         </tr>
       {:else if def}
         <tr class={["group-start", { diff: rotationKeyDiffers(key) }]}>
-          <td class="item-name">{def.displayName}</td>
+          <LabelCell build="a" {showSecondBuild}>{def.displayName}</LabelCell>
           {@render singleCell("a", def)}
           {#if showSecondBuild}
+            <LabelCell build="b" {showSecondBuild}>{def.displayName}</LabelCell>
             {@render singleCell("b", def)}
           {/if}
         </tr>
@@ -434,10 +439,6 @@
 </BuildTable>
 
 <style>
-  .group-title {
-    vertical-align: top;
-  }
-
   .stage-select {
     text-align: center;
   }

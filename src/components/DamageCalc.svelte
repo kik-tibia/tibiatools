@@ -261,6 +261,8 @@
 </section>
 
 <style>
+  @import "../styles/breakpoints.css";
+
   .top-bar {
     display: flex;
     flex-wrap: wrap-reverse;
@@ -356,10 +358,11 @@
     margin: 0 0 0.5rem 0;
   }
 
-  @media (max-width: 749px) {
+  @media (--narrow) {
     .main-grid {
       display: flex;
       flex-direction: column;
+      flex-wrap: nowrap;
       gap: 1.5rem;
     }
 

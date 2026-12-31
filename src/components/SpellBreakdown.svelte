@@ -99,6 +99,8 @@
 </table>
 
 <style>
+  @import "../styles/breakpoints.css";
+
   table.stacked-table {
     max-width: 600px;
     overflow: visible;
@@ -135,7 +137,7 @@
     font-weight: 600;
   }
 
-  @media (max-width: 749px) {
+  @media (--narrow) {
     .stacked-table td.spell {
       grid-template-columns: 1fr;
     }

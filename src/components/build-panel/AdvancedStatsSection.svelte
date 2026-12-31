@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ClipboardPasteRow from "@components/build-panel/ClipboardPasteRow.svelte";
-  import SectionCopyButtons from "@components/build-panel/SectionCopyButtons.svelte";
+  import LabelCell from "@components/build-panel/LabelCell.svelte";
+  import SectionCopyPasteButtons from "@components/build-panel/SectionCopyPasteButtons.svelte";
   import Tooltip from "@components/Tooltip.svelte";
   import type { Build, BuildStats, ImbuementElement } from "@lib/damage-calc/build-state";
   import { packSection, SECTION_TAG } from "@lib/damage-calc/section-clipboard";
@@ -175,6 +175,20 @@
   }
 </script>
 
+{#snippet statLabel(field: StatField)}
+  {#if field.tooltip}
+    <Tooltip label={field.label} tip={field.tooltip} />
+  {:else}
+    {field.label}
+  {/if}
+{/snippet}
+
+{#snippet imbuementLabel()}
+  <Tooltip
+    label="Elemental Attack Imbuement"
+    tip="Converts a % of the weapon's physical damage to the chosen element.<br/>This should only be used for physical single target weapons." />
+{/snippet}
+
 {#snippet inputCell(
   key: keyof BuildStats,
   build: Build,
@@ -228,39 +242,34 @@
 {/snippet}
 
 <BuildTable title="Advanced Stats" tableClass="fixed-width-table" {showSecondBuild} bind:collapsed>
-  <tr class="section-header">
-    <td> </td>
-    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-  </tr>
-  {#if pasteTarget && !collapsed}
-    <ClipboardPasteRow sectionTag={SECTION_TAG.advancedStats} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-  {/if}
+  <SectionCopyPasteButtons
+    sectionTag={SECTION_TAG.advancedStats}
+    {showSecondBuild}
+    {collapsed}
+    {copyAtoB}
+    {copyBtoA}
+    {onCopyA}
+    {onCopyB}
+    onPaste={handlePaste}
+    bind:pasteTarget />
 
   {#if !collapsed}
     {#each statFields as field}
-      <tr class={{ diff: statDiffers(field.key) }}>
-        {#if field.tooltip}
-          <td>
-            <Tooltip label={field.label} tip={field.tooltip} />
-          </td>
-        {:else}
-          <td>{field.label}</td>
-        {/if}
+      <tr class={["group-start", { diff: statDiffers(field.key) }]}>
+        <LabelCell build="a" {showSecondBuild}>{@render statLabel(field)}</LabelCell>
         {@render inputCell(field.key, buildA, "a", setStatA)}
         {#if showSecondBuild}
+          <LabelCell build="b" {showSecondBuild}>{@render statLabel(field)}</LabelCell>
           {@render inputCell(field.key, buildB, "b", setStatB)}
         {/if}
       </tr>
     {/each}
 
-    <tr class={{ diff: imbuementDiffers() }}>
-      <td>
-        <Tooltip
-          label="Elemental Attack Imbuement"
-          tip="Converts a % of the weapon's physical damage to the chosen element.<br/>This should only be used for physical single target weapons." />
-      </td>
+    <tr class={["group-start", { diff: imbuementDiffers() }]}>
+      <LabelCell build="a" {showSecondBuild}>{@render imbuementLabel()}</LabelCell>
       {@render imbuementCell(buildA, "a", setStatA)}
       {#if showSecondBuild}
+        <LabelCell build="b" {showSecondBuild}>{@render imbuementLabel()}</LabelCell>
         {@render imbuementCell(buildB, "b", setStatB)}
       {/if}
     </tr>

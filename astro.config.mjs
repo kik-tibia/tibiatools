@@ -22,5 +22,9 @@ export default defineConfig({
   adapter: node({ mode: "standalone" }),
   vite: {
     plugins: [svelteFullReload],
+    css: {
+      transformer: "lightningcss",
+      lightningcss: { drafts: { customMedia: true }, targets: {} },
+    },
   },
 });

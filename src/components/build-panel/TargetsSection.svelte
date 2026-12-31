@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import ClipboardPasteRow from "@components/build-panel/ClipboardPasteRow.svelte";
-  import SectionCopyButtons from "@components/build-panel/SectionCopyButtons.svelte";
+  import LabelCell from "@components/build-panel/LabelCell.svelte";
+  import SectionCopyPasteButtons from "@components/build-panel/SectionCopyPasteButtons.svelte";
   import FuzzySelect from "@components/FuzzySelect.svelte";
   import RemoveButton from "@components/RemoveButton.svelte";
   import Tooltip from "@components/Tooltip.svelte";
@@ -149,8 +149,8 @@
   }
 </script>
 
-{#snippet labels()}
-  <td class="sub-header">
+{#snippet labels(build: string)}
+  <td class={["sub-header", { "unstacked-only": build === "b" }]}>
     <div class="cell-row">
       <span class="full-width-label">
         {#if targetOrder.length > 0}
@@ -197,7 +197,7 @@
         <div class="tiered-select-cell">
           {#if missingStat}
             <span class="error-tip input-{buildId}">
-              <Tooltip tip="Requires setting {missingStat}<br/>in Advanced Stats">Error</Tooltip>
+              <Tooltip tip="Requires setting {missingStat}<br/>in Advanced Stats" right>Error</Tooltip>
             </span>
           {/if}
           <div class="tiered-select-type">
@@ -235,22 +235,25 @@
 {/snippet}
 
 <BuildTable title="Targets" tableClass="variable-width-table targets-table" {showSecondBuild} bind:collapsed>
-  <tr class="section-header">
-    <td> </td>
-    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-  </tr>
-  {#if pasteTarget && !collapsed}
-    <ClipboardPasteRow sectionTag={SECTION_TAG.targets} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-  {/if}
+  <SectionCopyPasteButtons
+    sectionTag={SECTION_TAG.targets}
+    {showSecondBuild}
+    {collapsed}
+    {copyAtoB}
+    {copyBtoA}
+    {onCopyA}
+    {onCopyB}
+    onPaste={handlePaste}
+    bind:pasteTarget />
 
   {#if !collapsed}
     <tr>
       <td>
         <FuzzySelect selectType="targets" all={allCreatures} selectedIds={targetOrder} onAdd={addTarget} />
       </td>
-      {@render labels()}
+      {@render labels("a")}
       {#if showSecondBuild}
-        {@render labels()}
+        {@render labels("b")}
       {/if}
     </tr>
 
@@ -258,9 +261,10 @@
       {const def = $derived(creatureRegistry.get(id))}
       {#if def}
         <tr class={["group-start", { diff: targetDiffers(id) }]}>
-          <td class="item-name">{def.name}</td>
+          <LabelCell build="a" {showSecondBuild}>{def.name}</LabelCell>
           {@render targetCell(buildA, "a", id, setTargetRatioA, setTargetCharmA, removeTargetA)}
           {#if showSecondBuild}
+            <LabelCell build="b" {showSecondBuild}>{def.name}</LabelCell>
             {@render targetCell(buildB, "b", id, setTargetRatioB, setTargetCharmB, removeTargetB)}
           {/if}
         </tr>

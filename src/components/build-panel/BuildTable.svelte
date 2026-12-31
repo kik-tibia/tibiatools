@@ -21,7 +21,7 @@
   const EXPANDED_ICON = "▼︎";
 </script>
 
-<table class="build-table {tableClass}">
+<table class={["build-table", tableClass, { "stacked-build-table": !collapsed }]}>
   <colgroup>
     <col class="col-labels" />
     {#if !collapsed}
@@ -42,11 +42,11 @@
       {#if !collapsed}
         <th>
           {#if showSecondBuild}
-            <BuildBadge build="a">Build A</BuildBadge>
+            <span class="unstacked-only"><BuildBadge build="a">Build A</BuildBadge></span>
           {/if}
         </th>
         {#if showSecondBuild}
-          <th>
+          <th class="unstacked-only">
             <BuildBadge build="b">Build B</BuildBadge>
           </th>
         {/if}

@@ -41,10 +41,12 @@
 </div>
 
 <style>
+  @import "../../styles/breakpoints.css";
+
   .panels {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
-    grid-template-columns: max-content minmax(0, 1fr);
     align-items: start;
   }
 
@@ -52,5 +54,13 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+
+  @media (--narrow) {
+    .panels {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
   }
 </style>

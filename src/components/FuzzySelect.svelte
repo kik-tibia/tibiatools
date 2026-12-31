@@ -89,7 +89,7 @@
     </svg>
   </div>
   {#if open}
-    <ul class="dropdown" bind:this={dropdownEl}>
+    <ul class={["dropdown", { "dropdown-right": build }]} bind:this={dropdownEl}>
       {#if results.length === 0}
         <li class="empty">No matches</li>
       {:else}
@@ -110,6 +110,8 @@
 </div>
 
 <style>
+  @import "../styles/breakpoints.css";
+
   .fuzzy-select {
     position: relative;
   }
@@ -184,5 +186,18 @@
     stroke-width: 2;
     opacity: 0.6;
     pointer-events: none;
+  }
+
+  @media (--narrow) {
+    .dropdown {
+      max-width: calc(100vw - 2rem);
+    }
+    .dropdown.dropdown-right {
+      left: auto;
+      right: 0;
+    }
+    .dropdown li {
+      white-space: normal;
+    }
   }
 </style>

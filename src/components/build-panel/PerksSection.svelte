@@ -1,11 +1,11 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import ClipboardPasteRow from "@components/build-panel/ClipboardPasteRow.svelte";
-  import SectionCopyButtons from "@components/build-panel/SectionCopyButtons.svelte";
+  import LabelCell from "@components/build-panel/LabelCell.svelte";
+  import SectionCopyPasteButtons from "@components/build-panel/SectionCopyPasteButtons.svelte";
   import FuzzySelect from "@components/FuzzySelect.svelte";
   import RemoveButton from "@components/RemoveButton.svelte";
   import Tooltip from "@components/Tooltip.svelte";
-  import { allPerks } from "@data/perks";
+  import { allPerks, type Perk } from "@data/perks";
   import { allSpells } from "@data/spells";
   import type { Build } from "@lib/damage-calc/build-state";
   import { packSection, SECTION_TAG } from "@lib/damage-calc/section-clipboard";
@@ -133,13 +133,28 @@
   }
 </script>
 
-{#snippet labels()}
-  <td class="sub-header">
+{#snippet labels(build: string)}
+  <td class={["sub-header", { "unstacked-only": build === "b" }]}>
     <div class="cell-row">
       <span class="full-width-label"></span>
       <span class="remove-width-label"></span>
     </div>
   </td>
+{/snippet}
+
+{#snippet perkLabel(def: Perk)}
+  {#if def.bonusType.includes("pierce")}
+    <Tooltip
+      tip="If this pierce perk comes from a weapon proficiency, choose the <b>weapon</b> pierce type which does not affect charms. Otherwise choose the <b>regular</b> pierce type which does affect charms.">
+      {def.name}
+    </Tooltip>
+  {:else if def.bonusType.startsWith("homing-missile")}
+    <Tooltip tip="Enter the level% damage (200 or 300)">
+      {def.name}
+    </Tooltip>
+  {:else}
+    {def.name}
+  {/if}
 {/snippet}
 
 {#snippet perkCell(
@@ -167,7 +182,7 @@
           {:else if perk?.bonusType === "focus-mastery"}
             {const options = $derived(focusMasteryOptions(build))}
 
-            <Tooltip tip="Choose the spell that you cast after UE<br/> that receives the bonus damage." wrap>
+            <Tooltip tip="Choose the spell that you cast after UE<br/> that receives the bonus damage." wrap right>
               <select
                 class="focus-spell-select input-{buildId}"
                 value={build.perks.find((p) => p.id === perkId)?.value ?? 0}
@@ -180,7 +195,7 @@
             </Tooltip>
           {:else if perk?.bonusType === "runic-mastery" && !build.stats.baseMagicLevel}
             <span class="error-tip input-{buildId}">
-              <Tooltip tip="Requires setting Base Magic Level<br/>in Advanced Stats">Error</Tooltip>
+              <Tooltip tip="Requires setting Base Magic Level<br/>in Advanced Stats" right>Error</Tooltip>
             </span>
           {:else if perk?.binary}
             <span class="error-tip input-{buildId}">
@@ -188,7 +203,7 @@
             </span>
           {:else if (perk?.bonusType === "alpha-strike" || perk?.bonusType === "omega-strike") && (build.rotation.length == 0 || build.targets.length == 0)}
             <span class="error-tip input-{buildId}">
-              <Tooltip tip="For more accurate results,<br/>set Rotation and Targets">Error</Tooltip>
+              <Tooltip tip="For more accurate results,<br/>set Rotation and Targets" right>Error</Tooltip>
             </span>
             <input
               type="number"
@@ -218,47 +233,36 @@
 {/snippet}
 
 <BuildTable title="Perks" tableClass="variable-width-table perks-table" {showSecondBuild} bind:collapsed>
-  <tr class="section-header">
-    <td></td>
-    <SectionCopyButtons {showSecondBuild} {collapsed} {copyAtoB} {copyBtoA} {onCopyA} {onCopyB} bind:pasteTarget />
-  </tr>
-  {#if pasteTarget && !collapsed}
-    <ClipboardPasteRow sectionTag={SECTION_TAG.perks} {pasteTarget} {showSecondBuild} onPaste={handlePaste} />
-  {/if}
+  <SectionCopyPasteButtons
+    sectionTag={SECTION_TAG.perks}
+    {showSecondBuild}
+    {collapsed}
+    {copyAtoB}
+    {copyBtoA}
+    {onCopyA}
+    {onCopyB}
+    onPaste={handlePaste}
+    bind:pasteTarget />
 
   {#if !collapsed}
     <tr>
       <td>
         <FuzzySelect selectType="perks" all={selectablePerks} selectedIds={perkOrder} onAdd={addPerk} />
       </td>
-      {@render labels()}
+      {@render labels("a")}
       {#if showSecondBuild}
-        {@render labels()}
+        {@render labels("b")}
       {/if}
     </tr>
 
     {#each perkOrder as id (id)}
       {const def = $derived(perkRegistry.get(id))}
       {#if def}
-        <tr class={{ diff: perkDiffers(id) }}>
-          {#if def.bonusType.includes("pierce")}
-            <td class="item-name">
-              <Tooltip
-                tip="If this pierce perk comes from a weapon proficiency, choose the <b>weapon</b> pierce type which does not affect charms. Otherwise choose the <b>regular</b> pierce type which does affect charms.">
-                {def.name}
-              </Tooltip>
-            </td>
-          {:else if def.bonusType.startsWith("homing-missile")}
-            <td class="item-name">
-              <Tooltip tip="Enter the level% damage (200 or 300)">
-                {def.name}
-              </Tooltip>
-            </td>
-          {:else}
-            <td class="item-name">{def.name}</td>
-          {/if}
+        <tr class={["group-start", { diff: perkDiffers(id) }]}>
+          <LabelCell build="a" {showSecondBuild}>{@render perkLabel(def)}</LabelCell>
           {@render perkCell(buildA, "a", id, setPerkValueA, removePerkA)}
           {#if showSecondBuild}
+            <LabelCell build="b" {showSecondBuild}>{@render perkLabel(def)}</LabelCell>
             {@render perkCell(buildB, "b", id, setPerkValueB, removePerkB)}
           {/if}
         </tr>
