@@ -189,7 +189,7 @@
     bind:pasteTarget />
 
   {#if !collapsed}
-    <tr class={{ diff: weaponDiffers }}>
+    <tr class={["group-start", { diff: weaponDiffers }]}>
       <LabelCell build="a" {showSecondBuild} />
       <td class="item-cell">
         {@render itemPicker(
@@ -217,7 +217,7 @@
     </tr>
 
     {#if weaponA?.ammo || (showSecondBuild && weaponB?.ammo)}
-      <tr class={{ diff: ammoDiffers }}>
+      <tr class={["group-start", { diff: ammoDiffers }]}>
         <LabelCell build="a" {showSecondBuild} />
         <td class="item-cell">
           {#if weaponA?.ammo}
@@ -236,7 +236,7 @@
     {/if}
 
     {#if canShieldA || (showSecondBuild && canShieldB)}
-      <tr class={{ diff: shieldDiffers }}>
+      <tr class={["group-start", { diff: shieldDiffers }]}>
         <LabelCell build="a" {showSecondBuild} />
         <td class="item-cell">
           {#if canShieldA}
