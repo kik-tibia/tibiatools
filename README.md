@@ -1,5 +1,3 @@
-[![Checks](https://github.com/kik-tibia/tibiatools/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/kik-tibia/tibiatools/actions/workflows/main.yml)
-
 This is the source code for my Tibia fansite. It contains various tools that were originally spreadsheets, but have been ported to the web.
 
 The site is written in TypeScript, plain CSS, Astro 7, Svelte 5, and tested with Vitest.
@@ -9,6 +7,8 @@ The site is written in TypeScript, plain CSS, Astro 7, Svelte 5, and tested with
 `npm install` and `npm run dev`.
 
 ### Checks
+
+[![Checks](https://github.com/kik-tibia/tibiatools/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/kik-tibia/tibiatools/actions/workflows/main.yml)
 
 These should all pass.
 
