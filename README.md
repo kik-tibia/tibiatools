@@ -8,6 +8,8 @@ The site is written in TypeScript, plain CSS, Astro 7, Svelte 5, and tested with
 
 ### Checks
 
+[![Checks](https://github.com/kik-tibia/tibiatools/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/kik-tibia/tibiatools/actions/workflows/main.yml)
+
 These should all pass.
 
 ```sh
